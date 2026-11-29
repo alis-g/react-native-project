@@ -1,13 +1,10 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import HomeScreen from "../screens/HomeScreen";
 import InfoScreen from "../screens/InfoScreen";
-import CartScreen from "../screens/MyHikesScreen";
+
 import Ionicons from '@react-native-vector-icons/ionicons';
-import StartHikeScreen from "../screens/StartHikeScreen";
-import LoginRegisterScreen from "../screens/LoginRegisterScreen";
-import AllHikesScreen from "../screens/AllHikesScreen";
-import CreateHikeScreen from "../screens/CreateHike";
-import MyHikesScreen from "../screens/MyHikesScreen";
+
+import AllMountainsScreen from "../screens/AllMountainsScreen";
 
 export default function TabsNavigation() {
     const Tabs = createBottomTabNavigator()
@@ -24,7 +21,7 @@ export default function TabsNavigation() {
 
             <Tabs.Screen
                 name="All Hikes"
-                component={AllHikesScreen}
+                component={AllMountainsScreen}
                 options={{
                     tabBarIcon: ({ color, size }) => <Ionicons name="trail-sign-outline" color={color} size={size} />
                 }}
@@ -32,7 +29,7 @@ export default function TabsNavigation() {
 
             <Tabs.Screen
                 name="Info"
-                component={CreateHikeScreen}
+                component={InfoScreen}
                 options={{
                     tabBarIcon: ({ color, size }) => <Ionicons name="information" color={color} size={size} />
                 }}
