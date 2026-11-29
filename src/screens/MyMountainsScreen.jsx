@@ -1,14 +1,8 @@
-import React from 'react';
-import {
-    View,
-    Text,
-    StyleSheet,
-    ScrollView,
-    TouchableOpacity,
-} from 'react-native'; 
+
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity,} from 'react-native'; 
 import Ionicons from '@react-native-vector-icons/ionicons';
 
-export default function MyHikesScreen({ navigation }) {
+export default function MyMountainsScreen({ navigation }) {
     return (
         <ScrollView style={styles.container}>
 

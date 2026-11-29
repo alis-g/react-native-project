@@ -1,7 +1,7 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
 import * as ImagePicker from 'expo-image-picker'
 import { useState } from 'react';
-export default function CreateHikeScreen() {
+export default function CreateEditMountainScreen() {
   const [image, setImage] = useState(null)
 
   const chooseFromGalleryHandler = async() => {
