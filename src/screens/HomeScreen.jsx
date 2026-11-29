@@ -1,12 +1,12 @@
 
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, } from 'react-native';
-import RecommendedRoutes from '../components/RecommendedRoutes';
+import RecommendedRoutes from '../components/ReccomendedMountains';
 import { useEffect, useState } from 'react';
 import { mountainsApi, routesApi } from '../api';
 import MapView from 'react-native-maps';
 import * as Location from 'expo-location';
 import MapComponent from '../components/MapComponent';
-import RecommendedMountains from '../components/RecommendedRoutes';
+import RecommendedMountains from '../components/ReccomendedMountains';
 
 export default function HomeScreen({ navigation }) {
     const [mountains, setMountains] = useState([]);

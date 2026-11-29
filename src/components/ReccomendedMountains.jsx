@@ -1,34 +1,36 @@
 import { StyleSheet, Text, View, TouchableOpacity, Image } from "react-native";
 
-
 export default function RecommendedMountains({
     id,
     image_url,
     name,
     location,
-
+    navigation,
 }) {
-
     return (
         <TouchableOpacity
-            style={styles.routeCard}
+            style={styles.mountainCard}
             onPress={() =>
                 navigation.navigate('MountainDetails', {
-                    mountainId: { id },
+                    mountainId: id,
                 })
             }
         >
-            <View style={styles.routeIcon}>
-                <Image style={styles.mountainIcon} source={{ uri: image_url }} />
+            <View style={styles.mountainImageContainer}>
+                <Image
+                    style={styles.mountainImage}
+                    source={{ uri: image_url }}
+                />
             </View>
 
-            <View style={styles.routeInfo}>
-                <Text style={styles.routeTitle}>{name}</Text>
-                <Text style={styles.routeLocation}>
+            <View style={styles.mountainInfo}>
+                <Text style={styles.mountainTitle}>{name}</Text>
+
+                <Text style={styles.mountainLocation}>
                     {location}
                 </Text>
 
-                <View style={styles.routeDetails}>
+                <View style={styles.mountainDetails}>
                     <Text style={styles.detail}>🥾 8.4 km</Text>
                     <Text style={styles.detail}>⏱️ 3h 20m</Text>
                 </View>
@@ -40,7 +42,7 @@ export default function RecommendedMountains({
 }
 
 const styles = StyleSheet.create({
-    routeCard: {
+    mountainCard: {
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
         padding: 15,
@@ -49,7 +51,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
 
-    routeIcon: {
+    mountainImageContainer: {
         width: 55,
         height: 55,
         borderRadius: 28,
@@ -57,32 +59,31 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
-
     },
 
-    mountainIcon: {
+    mountainImage: {
         width: 75,
         height: 75,
-        borderRadius: 100
+        borderRadius: 100,
     },
 
-    routeInfo: {
+    mountainInfo: {
         flex: 1,
     },
 
-    routeTitle: {
+    mountainTitle: {
         fontSize: 17,
         fontWeight: 'bold',
         color: '#1F3D2B',
     },
 
-    routeLocation: {
+    mountainLocation: {
         color: '#777',
         fontSize: 13,
         marginTop: 4,
     },
 
-    routeDetails: {
+    mountainDetails: {
         flexDirection: 'row',
         marginTop: 7,
         gap: 12,
@@ -98,4 +99,4 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 12,
     },
-})
+});
