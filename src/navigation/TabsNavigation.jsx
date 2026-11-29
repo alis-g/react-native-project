@@ -5,43 +5,39 @@ import CartScreen from "../screens/MyHikesScreen";
 import Ionicons from '@react-native-vector-icons/ionicons';
 import StartHikeScreen from "../screens/StartHikeScreen";
 import LoginRegisterScreen from "../screens/LoginRegisterScreen";
+import AllHikesScreen from "../screens/AllHikesScreen";
+import CreateHikeScreen from "../screens/CreateHike";
+import MyHikesScreen from "../screens/MyHikesScreen";
 
 export default function TabsNavigation() {
     const Tabs = createBottomTabNavigator()
-    return(
+    return (
         <Tabs.Navigator>
-            <Tabs.Screen 
-            name="HomeTab" 
-            component={HomeScreen}
-            options={{
-                tabBarIcon : ({color, size}) => <Ionicons name="walk-outline" color={color} size={size} />}}
-            />
-            <Tabs.Screen 
-            name="Info" 
-            component={InfoScreen}
-            options={{
-                tabBarIcon : ({color, size}) => <Ionicons name="information" color={color} size={size} />}}
+            <Tabs.Screen
+                name="HomeTab"
+                component={HomeScreen}
+                options={{
+                    headerShown: false,
+                    tabBarIcon: ({ color, size }) => <Ionicons name="walk-outline" color={color} size={size} />
+                }}
             />
 
-                <Tabs.Screen 
-            name="Start Hike" 
-            component={StartHikeScreen}
-            options={{
-                tabBarIcon : ({color, size}) => <Ionicons name="information" color={color} size={size} />}}
+            <Tabs.Screen
+                name="All Hikes"
+                component={AllHikesScreen}
+                options={{
+                    tabBarIcon: ({ color, size }) => <Ionicons name="trail-sign-outline" color={color} size={size} />
+                }}
             />
-            
-            <Tabs.Screen 
-            name="My Hikes" 
-            component={CartScreen}
-            options={{
-                tabBarIcon : ({color, size}) => <Ionicons name="footsteps-outline" color={color} size={size} />}}
+
+            <Tabs.Screen
+                name="Info"
+                component={CreateHikeScreen}
+                options={{
+                    tabBarIcon: ({ color, size }) => <Ionicons name="information" color={color} size={size} />
+                }}
             />
-             <Tabs.Screen 
-            name="Login" 
-            component={LoginRegisterScreen}
-            options={{
-                tabBarIcon : ({color, size}) => <Ionicons name="footsteps-outline" color={color} size={size} />}}
-            />
+
         </Tabs.Navigator>
-     );
+    );
 }

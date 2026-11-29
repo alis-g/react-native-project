@@ -5,7 +5,7 @@ export default function RootNavigator() {
     const Stack = createStackNavigator()
     return(
         <Stack.Navigator>
-            <Stack.Screen name="MainStack" component={TabsNavigation} />
+            <Stack.Screen name="Home" component={TabsNavigation} options={{headerShown: false}} />
         </Stack.Navigator>
      );
 }

@@ -1,13 +1,30 @@
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-
+import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
+import * as ImagePicker from 'expo-image-picker'
+import { useState } from 'react';
 export default function CreateHikeScreen() {
+  const [image, setImage] = useState(null)
+
+  const chooseFromGalleryHandler = async() => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync()
+
+    if(permissionResult.granted === false){
+      Alert.alert('Permission to access gallery is required!')
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1
+    })
+
+    if(result.canceled){
+      return
+    }
+
+    setImage(result.assets[0].uri)
+  }
+
   return (
     <ScrollView
       style={styles.container}
@@ -42,7 +59,7 @@ export default function CreateHikeScreen() {
               <Text style={styles.photoButtonText}>Take Photo</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.photoButton}>
+            <TouchableOpacity style={styles.photoButton} onPress={chooseFromGalleryHandler}>
               <Text style={styles.photoButtonIcon}>🖼️</Text>
               <Text style={styles.photoButtonText}>Gallery</Text>
             </TouchableOpacity>
