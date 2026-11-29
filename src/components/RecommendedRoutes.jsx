@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, TouchableOpacity, Image } from "react-native";
 
 
-export default function RecommendedRoutes({
+export default function RecommendedMountains({
     id,
     image_url,
     name,

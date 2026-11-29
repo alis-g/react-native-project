@@ -1,1 +1,1 @@
-export * as routesApi from './routes.api'
+export * as mountainsApi from './mountains.api'

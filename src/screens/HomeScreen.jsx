@@ -1,25 +1,20 @@
 
-import {
-    View,
-    Text,
-    StyleSheet,
-    ScrollView,
-    TouchableOpacity,
-    Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, } from 'react-native';
 import RecommendedRoutes from '../components/RecommendedRoutes';
 import { useEffect, useState } from 'react';
-import { routesApi } from '../api';
+import { mountainsApi, routesApi } from '../api';
 import MapView from 'react-native-maps';
 import * as Location from 'expo-location';
+import MapComponent from '../components/MapComponent';
+import RecommendedMountains from '../components/RecommendedRoutes';
 
 export default function HomeScreen({ navigation }) {
-    const [routes, setRoutes] = useState([]);
+    const [mountains, setMountains] = useState([]);
     const [location, setLocation] = useState(null);
 
     useEffect(() => {
-        routesApi.getAll()
-            .then(setRoutes)
+        mountainsApi.getAll()
+            .then(setMountains)
             .catch((error) =>
                 Alert.alert('Error', error.message)
             );
@@ -102,14 +97,7 @@ export default function HomeScreen({ navigation }) {
                     📍 Near you
                 </Text>
             </View>
-
-            {/* Map */}
-            <View style={styles.mapCard}>
-                <MapView
-                    style={styles.map}
-                    showsUserLocation={true}
-                />
-            </View>
+            <MapComponent  mountains={mountains}  />
 
             {/* Recommended */}
             <View style={styles.sectionHeader}>
@@ -129,8 +117,8 @@ export default function HomeScreen({ navigation }) {
             </View>
 
             {/* Routes */}
-            {routes.slice(0, 3).map((route) => (
-                <RecommendedRoutes
+            {mountains.slice(0, 3).map((route) => (
+                <RecommendedMountains
                     key={route.id}
                     {...route}
                 />
@@ -261,22 +249,6 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
 
-    /* Map */
 
-    mapCard: {
-        height: 190,
-        backgroundColor: '#DCE9EE',
-        borderRadius: 22,
-        overflow: 'hidden',
-        marginBottom: 32,
-    },
 
-    map: {
-        width: '100%',
-        height: '100%',
-    },
-
-    bottomSpace: {
-        height: 25,
-    },
 });
