@@ -6,6 +6,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 
 import AllMountainsScreen from "../screens/AllMountainsScreen";
 import DetailsScreen from "../screens/DetailsScreen";
+import ProfileScreen from "../screens/ProfileScreen";
 
 export default function TabsNavigation() {
     const Tabs = createBottomTabNavigator()
@@ -14,15 +15,6 @@ export default function TabsNavigation() {
             <Tabs.Screen
                 name="HomeTab"
                 component={HomeScreen}
-                options={{
-                    headerShown: false,
-                    tabBarIcon: ({ color, size }) => <Ionicons name="walk-outline" color={color} size={size} />
-                }}
-            />
-
-                <Tabs.Screen
-                name="details"
-                component={DetailsScreen}
                 options={{
                     headerShown: false,
                     tabBarIcon: ({ color, size }) => <Ionicons name="walk-outline" color={color} size={size} />
