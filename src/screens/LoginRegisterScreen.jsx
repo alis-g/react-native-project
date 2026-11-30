@@ -1,301 +1,172 @@
+import { StyleSheet, Text, Pressable, Alert } from 'react-native';
+import { useState } from 'react';
+import useAuth from '../contexts/auth-context/useAuth';
 
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import AuthLayout from '../components/AuthLayout';
+import FormInput from '../components/FormInput';
+import PrimaryButton from '../components/PrimaryButton';
 
-export default function LoginRegisterScreen() {
-  const [isRegister, setIsRegister] = useState(false);
+export default function RegisterScreen({ navigation }) {
+    const { register } = useAuth();
 
-  return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
-      {/* Logo */}
-      <View style={styles.logoContainer}>
-        <Text style={styles.logo}>🏔️</Text>
-      </View>
+    const [values, setValues] = useState({
+        fullName: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+    });
 
-      {/* Header */}
-      <Text style={styles.title}>
-        {isRegister ? 'Create Account' : 'Welcome Back'}
-      </Text>
+    const [isLoading, setIsLoading] = useState(false);
 
-      <Text style={styles.subtitle}>
-        {isRegister
-          ? 'Create your account and start exploring new trails.'
-          : 'Sign in to continue your hiking adventure.'}
-      </Text>
+    const changeHandler = (name, value) => {
+        setValues(state => ({
+            ...state,
+            [name]: value,
+        }));
+    };
 
-      {/* Form */}
-      <View style={styles.form}>
+    const submitHandler = async () => {
+      console.log('pressed');
+      
+        if (
+            !values.fullName.trim() ||
+            !values.email.trim() ||
+            !values.password ||
+            !values.confirmPassword
+        ) {
+            Alert.alert(
+                'Missing information',
+                'Please fill in all fields.'
+            );
+            return;
+        }
+        console.log('2');
+        
 
-        {/* Name */}
-        {isRegister && (
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Full Name</Text>
+        if (values.password.length < 6) {
+            Alert.alert(
+                'Invalid password',
+                'Password must be at least 6 characters.'
+            );
+            return;
+        }
 
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your full name"
-              placeholderTextColor="#9AA39B"
-              autoCapitalize="words"
-            />
-          </View>
-        )}
+        if (values.password !== values.confirmPassword) {
+            Alert.alert(
+                'Passwords do not match',
+                'Please make sure both passwords are the same.'
+            );
+            return;
+        }
 
-        {/* Email */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Email</Text>
+        try {
+            setIsLoading(true);
+          console.log('3');
+          
+            await register(
+                values.email.trim(),
+                values.password,
+                values.fullName.trim()
+            );
+            console.log('4');
+            
+        } catch (error) {
+          console.log('5');
+          
+            Alert.alert(
+                'Registration failed',
+                error.message || 'Something went wrong.'
+            );
+        } finally {
+          console.log('6');
+          
+            setIsLoading(false);
+        }
+    };
 
-          <TextInput
-            style={styles.input}
-            placeholder="Enter your email"
-            placeholderTextColor="#9AA39B"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        </View>
-
-        {/* Password */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Password</Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Enter your password"
-            placeholderTextColor="#9AA39B"
-            secureTextEntry
-          />
-        </View>
-
-        {/* Confirm Password */}
-        {isRegister && (
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Confirm Password</Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Confirm your password"
-              placeholderTextColor="#9AA39B"
-              secureTextEntry
-            />
-          </View>
-        )}
-
-        {/* Forgot Password */}
-        {!isRegister && (
-          <TouchableOpacity
-            style={styles.forgotButton}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.forgotText}>
-              Forgot password?
-            </Text>
-          </TouchableOpacity>
-        )}
-
-        {/* Main Button */}
-        <TouchableOpacity
-          style={styles.mainButton}
-          activeOpacity={0.8}
+    return (
+        <AuthLayout
+            title="Create Account"
+            subtitle="Create your account and start exploring new mountains."
+            footer={
+                <Text style={styles.footerText}>
+                    Already have an account?{' '}
+                    <Pressable
+                        onPress={() => navigation.goBack()}
+                    >
+                        <Text style={styles.footerLink}>
+                            Log In
+                        </Text>
+                    </Pressable>
+                </Text>
+            }
         >
-          <Text style={styles.mainButtonText}>
-            {isRegister ? 'Create Account' : 'Login'}
-          </Text>
-        </TouchableOpacity>
+            <FormInput
+                label="Full Name"
+                icon="👤"
+                placeholder="Alex Traveler"
+                autoCapitalize="words"
+                autoComplete="name"
+                value={values.fullName}
+                onChangeText={(text) =>
+                    changeHandler('fullName', text)
+                }
+            />
 
-      </View>
+            <FormInput
+                label="Email"
+                icon="✉️"
+                placeholder="you@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                value={values.email}
+                onChangeText={(text) =>
+                    changeHandler('email', text)
+                }
+            />
 
-      {/* Divider */}
-      <View style={styles.dividerContainer}>
-        <View style={styles.divider} />
-        <Text style={styles.dividerText}>OR</Text>
-        <View style={styles.divider} />
-      </View>
+            <FormInput
+                label="Password"
+                icon="🔒"
+                placeholder="At least 6 characters"
+                secureTextEntry
+                autoComplete="new-password"
+                value={values.password}
+                onChangeText={(text) =>
+                    changeHandler('password', text)
+                }
+            />
 
-      {/* Switch Login / Register */}
-      <View style={styles.switchContainer}>
-        <Text style={styles.switchText}>
-          {isRegister
-            ? 'Already have an account?'
-            : "Don't have an account?"}
-        </Text>
+            <FormInput
+                label="Confirm Password"
+                icon="🔒"
+                placeholder="Repeat your password"
+                secureTextEntry
+                autoComplete="new-password"
+                value={values.confirmPassword}
+                onChangeText={(text) =>
+                    changeHandler('confirmPassword', text)
+                }
+            />
 
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => setIsRegister(!isRegister)}
-        >
-          <Text style={styles.switchButton}>
-            {isRegister ? ' Login' : ' Register'}
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-    </ScrollView>
-  );
+            <PrimaryButton
+                title={isLoading ? 'Creating Account...' : 'Create Account'}
+                onPress={submitHandler}
+                disabled={isLoading}
+            />
+        </AuthLayout>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F8F4',
-  },
+    footerText: {
+        fontSize: 14,
+        color: 'rgba(255, 255, 255, 0.85)',
+    },
 
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-    paddingVertical: 40,
-  },
-
-  logoContainer: {
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-
-  logo: {
-    fontSize: 62,
-  },
-
-  title: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: '#23412D',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#7B857D',
-    textAlign: 'center',
-    paddingHorizontal: 15,
-    marginBottom: 30,
-  },
-
-  form: {
-    width: '100%',
-  },
-
-  inputGroup: {
-    marginBottom: 17,
-  },
-
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#354238',
-    marginBottom: 8,
-  },
-
-  input: {
-    height: 54,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#DCE3DD',
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: '#25352A',
-  },
-
-  forgotButton: {
-    alignSelf: 'flex-end',
-    marginTop: -4,
-    marginBottom: 20,
-  },
-
-  forgotText: {
-    color: '#3E7B4D',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-
-  mainButton: {
-    height: 55,
-    borderRadius: 14,
-    backgroundColor: '#3E7B4D',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 4,
-    elevation: 3,
-  },
-
-  mainButtonText: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '700',
-  },
-
-  dividerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 25,
-  },
-
-  divider: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#DCE3DD',
-  },
-
-  dividerText: {
-    marginHorizontal: 14,
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#9AA39B',
-  },
-
-  googleButton: {
-    height: 54,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#DCE3DD',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  googleIcon: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#4285F4',
-    marginRight: 10,
-  },
-
-  googleText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#354238',
-  },
-
-  switchContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 25,
-  },
-
-  switchText: {
-    fontSize: 14,
-    color: '#7B857D',
-  },
-
-  switchButton: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#3E7B4D',
-  },
+    footerLink: {
+        fontWeight: '700',
+        color: '#FFFFFF',
+    },
 });
