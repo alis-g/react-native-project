@@ -13,4 +13,9 @@ const api = axios.create({
     baseURL: `${base.defaults.baseURL}/rest/v1`
 })
 
+export const auth = axios.create({
+    ...base.defaults,
+    baseURL: `${base.defaults.baseURL}/auth/v1`
+})
+
 export default api
