@@ -7,6 +7,8 @@ import MapView from 'react-native-maps';
 import * as Location from 'expo-location';
 import MapComponent from '../components/MapComponent';
 import RecommendedMountains from '../components/ReccomendedMountains';
+import UserHeader from '../components/UserHeader';
+import useAuth from '../contexts/auth-context/useAuth';
 
 export default function HomeScreen({ navigation }) {
     const [mountains, setMountains] = useState([]);
@@ -37,7 +39,7 @@ export default function HomeScreen({ navigation }) {
 
         getLocation();
     }, []);
-
+     const {logout} = useAuth()
     return (
         <ScrollView
             style={styles.container}
@@ -45,22 +47,7 @@ export default function HomeScreen({ navigation }) {
         >
 
             {/* Header */}
-            <View style={styles.header}>
-                <View>
-                    <Text style={styles.smallText}>
-                        Good morning 👋
-                    </Text>
-
-                    <Text style={styles.title}>
-                        Ready to explore?
-                    </Text>
-                </View>
-
-                <TouchableOpacity style={styles.profileButton}>
-                    <Text style={styles.profileText}>👤</Text>
-                </TouchableOpacity>
-            </View>
-
+            <UserHeader  onLogout={logout}/>
             {/* Explore */}
             <TouchableOpacity
                 style={styles.startCard}
@@ -135,41 +122,6 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#F2F5F7',
         paddingHorizontal: 20,
-    },
-
-    /* Header */
-
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginTop: 55,
-        marginBottom: 28,
-    },
-
-    smallText: {
-        fontSize: 14,
-        color: '#71818A',
-    },
-
-    title: {
-        fontSize: 27,
-        fontWeight: '700',
-        color: '#26343A',
-        marginTop: 5,
-    },
-
-    profileButton: {
-        width: 46,
-        height: 46,
-        borderRadius: 23,
-        backgroundColor: '#DCE9EE',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-
-    profileText: {
-        fontSize: 21,
     },
 
     /* Explore card */

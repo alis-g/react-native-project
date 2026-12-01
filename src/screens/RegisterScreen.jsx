@@ -88,18 +88,18 @@ export default function RegisterScreen({ navigation }) {
         <AuthLayout
             title="Create Account"
             subtitle="Create your account and start exploring new mountains."
-            footer={
-                <Text style={styles.footerText}>
-                    Already have an account?{' '}
-                    <Pressable
-                        onPress={() => navigation.goBack()}
-                    >
-                        <Text style={styles.footerLink}>
-                            Log In
-                        </Text>
-                    </Pressable>
-                </Text>
-            }
+           footer={
+    <Text style={styles.footerText}>
+        Already have an account?{' '}
+        <Pressable
+            onPress={() => navigation.navigate('Login')}
+        >
+            <Text style={styles.footerLink}>
+                Log In
+            </Text>
+        </Pressable>
+    </Text>
+}
         >
             <FormInput
                 label="Full Name"
