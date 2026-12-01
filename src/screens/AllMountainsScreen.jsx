@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 import { mountainsApi } from '../api';
 import MountainCard from '../components/MountainCard';
 
-export default function AllMountainsScreen() {
+export default function AllMountainsScreen({navigation}) {
   const [mountains, setMountains] = useState([]);
 
   useEffect(() => {

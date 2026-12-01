@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-export default function UserHeader() {
+export default function UserHeader( {navigation} ) {
     return (
         <View style={styles.header}>
             <View>
@@ -13,7 +13,7 @@ export default function UserHeader() {
                 </Text>
             </View>
 
-            <TouchableOpacity style={styles.profileButton} >
+            <TouchableOpacity style={styles.profileButton} onPress={() => navigation.navigate("Profile")}>
                 <Text style={styles.profileText}>👤</Text>
             </TouchableOpacity>
         </View>

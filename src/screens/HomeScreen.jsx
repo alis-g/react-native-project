@@ -47,19 +47,19 @@ export default function HomeScreen({ navigation }) {
         >
 
             {/* Header */}
-            <UserHeader  onLogout={logout}/>
+            <UserHeader navigation={navigation}/>
             {/* Explore */}
             <TouchableOpacity
                 style={styles.startCard}
-                onPress={() => navigation.navigate('MountainList')}
+                onPress={() => navigation.navigate("AddMountain")}
             >
                 <View style={styles.startContent}>
                     <Text style={styles.startTitle}>
-                        🏔️ Explore Mountains
+                        🏔️ Share Explored Mountains
                     </Text>
 
                     <Text style={styles.startText}>
-                        Discover beautiful places around you
+                        Show others beautiful places around you
                     </Text>
                 </View>
 
@@ -94,7 +94,7 @@ export default function HomeScreen({ navigation }) {
 
                 <TouchableOpacity
                     onPress={() =>
-                        navigation.navigate('MountainList')
+                        navigation.navigate('AllMountains')
                     }
                 >
                     <Text style={styles.seeAll}>

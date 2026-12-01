@@ -3,15 +3,26 @@ import TabsNavigation from "./TabsNavigation";
 import AuthNavigation from "./AuthNavigation";
 import useAuth from "../contexts/auth-context/useAuth";
 
-const Stack = createStackNavigator()
+const Stack = createStackNavigator();
 
 export default function RootNavigator() {
-    const { isAuthenticated } = useAuth()
+    const { isAuthenticated } = useAuth();
+
     return (
         <Stack.Navigator>
-            {isAuthenticated
-            ? <Stack.Screen name="Home" component={TabsNavigation} options={{ headerShown: false }} />
-            : <Stack.Screen name='Auth' component={AuthNavigation} />}
+            {isAuthenticated ? (
+                <Stack.Screen
+                    name="Main"
+                    component={TabsNavigation}
+                    options={{ headerShown: false }}
+                />
+            ) : (
+                <Stack.Screen
+                    name="Auth"
+                    component={AuthNavigation}
+                    options={{ headerShown: false }}
+                />
+            )}
         </Stack.Navigator>
     );
 }
