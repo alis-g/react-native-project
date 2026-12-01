@@ -1,29 +1,179 @@
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
-import * as ImagePicker from 'expo-image-picker'
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as Location from 'expo-location';
+import MapView, { Marker } from 'react-native-maps';
 import { useState } from 'react';
+
 export default function CreateEditMountainScreen() {
-  const [image, setImage] = useState(null)
+  const [image, setImage] = useState(null);
 
-  const chooseFromGalleryHandler = async() => {
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync()
+  const [values, setValues] = useState({
+    name: '',
+    location: '',
+    description: '',
+    altitude: '',
+    difficulty: '',
+  });
 
-    if(permissionResult.granted === false){
-      Alert.alert('Permission to access gallery is required!')
+  const [coordinates, setCoordinates] = useState({
+    latitude: 42.7339,
+    longitude: 25.4858,
+  });
+
+  const changeHandler = (name, value) => {
+    setValues(state => ({
+      ...state,
+      [name]: value,
+    }));
+  };
+
+  const chooseFromGalleryHandler = async () => {
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        'Permission required',
+        'Permission to access gallery is required.'
+      );
+      return;
     }
 
-    let result = await ImagePicker.launchImageLibraryAsync({
+    const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [4, 3],
-      quality: 1
-    })
+      quality: 1,
+    });
 
-    if(result.canceled){
-      return
+    if (result.canceled) {
+      return;
     }
 
-    setImage(result.assets[0].uri)
-  }
+    setImage(result.assets[0].uri);
+  };
+
+  const useCurrentLocationHandler = async () => {
+    const { status } =
+      await Location.requestForegroundPermissionsAsync();
+
+    if (status !== 'granted') {
+      Alert.alert(
+        'Location permission',
+        'Permission to access your location is required.'
+      );
+      return;
+    }
+
+    const currentLocation =
+      await Location.getCurrentPositionAsync({});
+
+    const latitude = currentLocation.coords.latitude;
+    const longitude = currentLocation.coords.longitude;
+
+    setCoordinates({
+      latitude,
+      longitude,
+    });
+
+    try {
+      const result = await Location.reverseGeocodeAsync({
+        latitude,
+        longitude,
+      });
+
+      if (result.length > 0) {
+        const place = result[0];
+
+        const locationName = [
+          place.name,
+          place.city,
+          place.country,
+        ]
+          .filter(Boolean)
+          .join(', ');
+
+        changeHandler('location', locationName);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const mapPressHandler = event => {
+    const { latitude, longitude } =
+      event.nativeEvent.coordinate;
+
+    setCoordinates({
+      latitude,
+      longitude,
+    });
+  };
+
+  const submitHandler = () => {
+    if (!values.name.trim()) {
+      Alert.alert(
+        'Missing information',
+        'Please enter a mountain name.'
+      );
+      return;
+    }
+
+    if (!values.location.trim()) {
+      Alert.alert(
+        'Missing information',
+        'Please select a location.'
+      );
+      return;
+    }
+
+    if (!values.description.trim()) {
+      Alert.alert(
+        'Missing information',
+        'Please enter a description.'
+      );
+      return;
+    }
+
+    if (!values.altitude.trim()) {
+      Alert.alert(
+        'Missing information',
+        'Please enter the mountain altitude.'
+      );
+      return;
+    }
+
+    if (!values.difficulty) {
+      Alert.alert(
+        'Missing information',
+        'Please select a difficulty.'
+      );
+      return;
+    }
+
+    const mountain = {
+      name: values.name.trim(),
+      location: values.location.trim(),
+      description: values.description.trim(),
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
+      altitude: Number(values.altitude),
+      difficulty: values.difficulty,
+      image_url: image,
+    };
+
+    console.log('Mountain:', mountain);
+
+    // mountainsApi.create(mountain)
+  };
 
   return (
     <ScrollView
@@ -31,163 +181,220 @@ export default function CreateEditMountainScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.title}>Create Hike</Text>
+      <Text style={styles.title}>
+        Add Mountain
+      </Text>
 
       <Text style={styles.subtitle}>
-        Add a new hiking route for other hikers to discover.
+        Share a beautiful mountain and help others discover new places.
       </Text>
 
       <View style={styles.form}>
+
         {/* PHOTO */}
 
-        <Text style={styles.label}>Hike Photo</Text>
+        <Text style={styles.label}>
+          Mountain Photo
+        </Text>
 
         <View style={styles.photoArea}>
-          <Text style={styles.photoIcon}>📷</Text>
+          <Text style={styles.photoIcon}>
+            🏔️
+          </Text>
 
           <Text style={styles.photoTitle}>
-            Add a photo
+            {image
+              ? 'Photo selected'
+              : 'Add a mountain photo'}
           </Text>
 
           <Text style={styles.photoSubtitle}>
-            Take a photo or choose one from your gallery
+            Choose a photo that shows the mountain
           </Text>
 
-          <View style={styles.photoButtons}>
-            <TouchableOpacity style={styles.photoButton}>
-              <Text style={styles.photoButtonIcon}>📷</Text>
-              <Text style={styles.photoButtonText}>Take Photo</Text>
-            </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.photoButton}
+            onPress={chooseFromGalleryHandler}
+          >
+            <Text style={styles.photoButtonIcon}>
+              🖼️
+            </Text>
 
-            <TouchableOpacity style={styles.photoButton} onPress={chooseFromGalleryHandler}>
-              <Text style={styles.photoButtonIcon}>🖼️</Text>
-              <Text style={styles.photoButtonText}>Gallery</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={styles.photoButtonText}>
+              {image
+                ? 'Change Photo'
+                : 'Choose from Gallery'}
+            </Text>
+          </TouchableOpacity>
         </View>
 
-        {/* BASIC INFO */}
+        {/* NAME */}
 
-        <Text style={styles.label}>Hike Name</Text>
-
-        <TextInput
-          style={styles.input}
-          placeholder="e.g. Seven Rila Lakes"
-          placeholderTextColor="#9AA39C"
-        />
-
-        <Text style={styles.label}>Mountain</Text>
+        <Text style={styles.label}>
+          Mountain Name
+        </Text>
 
         <TextInput
           style={styles.input}
+          value={values.name}
+          onChangeText={text =>
+            changeHandler('name', text)
+          }
           placeholder="e.g. Rila"
-          placeholderTextColor="#9AA39C"
+          placeholderTextColor="#9AA3A8"
         />
 
-        <Text style={styles.label}>Description</Text>
+        {/* DESCRIPTION */}
+
+        <Text style={styles.label}>
+          Description
+        </Text>
 
         <TextInput
-          style={[styles.input, styles.textArea]}
-          placeholder="Describe the hiking route..."
-          placeholderTextColor="#9AA39C"
+          style={[
+            styles.input,
+            styles.textArea,
+          ]}
+          value={values.description}
+          onChangeText={text =>
+            changeHandler('description', text)
+          }
+          placeholder="Describe the mountain..."
+          placeholderTextColor="#9AA3A8"
           multiline
           textAlignVertical="top"
         />
 
         {/* LOCATION */}
 
-        <Text style={styles.sectionTitle}>Location</Text>
+        <Text style={styles.sectionTitle}>
+          Location
+        </Text>
 
         <Text style={styles.sectionSubtitle}>
-          Search for the hike location or select it on the map.
+          Search for a place or select a location on the map.
         </Text>
 
         <View style={styles.searchContainer}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={styles.searchIcon}>
+            🔍
+          </Text>
 
           <TextInput
             style={styles.searchInput}
-            placeholder="Search for a place..."
-            placeholderTextColor="#9AA39C"
+            value={values.location}
+            onChangeText={text =>
+              changeHandler('location', text)
+            }
+            placeholder="Search for a mountain or place..."
+            placeholderTextColor="#9AA3A8"
           />
         </View>
 
-        <View style={styles.mapPlaceholder}>
-          <Text style={styles.mapIcon}>📍</Text>
+        {/* MAP */}
 
-          <Text style={styles.mapTitle}>
-            Select location on map
+        <View style={styles.mapContainer}>
+          <MapView
+            style={styles.map}
+            initialRegion={{
+              latitude: coordinates.latitude,
+              longitude: coordinates.longitude,
+              latitudeDelta: 0.15,
+              longitudeDelta: 0.15,
+            }}
+            region={{
+              latitude: coordinates.latitude,
+              longitude: coordinates.longitude,
+              latitudeDelta: 0.15,
+              longitudeDelta: 0.15,
+            }}
+            onPress={mapPressHandler}
+          >
+            <Marker
+              coordinate={coordinates}
+              title={values.location || 'Selected location'}
+            />
+          </MapView>
+        </View>
+
+        {/* CURRENT LOCATION */}
+
+        <TouchableOpacity
+          style={styles.currentLocationButton}
+          onPress={useCurrentLocationHandler}
+        >
+          <Text style={styles.currentLocationIcon}>
+            📍
           </Text>
 
-          <Text style={styles.mapSubtitle}>
-            Choose the exact starting point of the hike
+          <Text style={styles.currentLocationText}>
+            Use Current Location
           </Text>
+        </TouchableOpacity>
 
-          <TouchableOpacity style={styles.mapButton}>
-            <Text style={styles.mapButtonText}>
-              Open Map
-            </Text>
-          </TouchableOpacity>
-        </View>
+        {/* ALTITUDE */}
 
-        {/* DETAILS */}
-
-        <View style={styles.row}>
-          <View style={styles.half}>
-            <Text style={styles.label}>Distance (km)</Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="8.5"
-              placeholderTextColor="#9AA39C"
-              keyboardType="decimal-pad"
-            />
-          </View>
-
-          <View style={styles.half}>
-            <Text style={styles.label}>Duration (hours)</Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="3.5"
-              placeholderTextColor="#9AA39C"
-              keyboardType="decimal-pad"
-            />
-          </View>
-        </View>
-
-        <Text style={styles.label}>Difficulty</Text>
-
-        <View style={styles.difficultyRow}>
-          <TouchableOpacity style={styles.difficultyButton}>
-            <Text style={styles.difficultyText}>Easy</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.difficultyButton}>
-            <Text style={styles.difficultyText}>Medium</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.difficultyButton}>
-            <Text style={styles.difficultyText}>Hard</Text>
-          </TouchableOpacity>
-        </View>
-
-        <Text style={styles.label}>Elevation Gain (m)</Text>
+        <Text style={styles.label}>
+          Altitude (m)
+        </Text>
 
         <TextInput
           style={styles.input}
-          placeholder="420"
-          placeholderTextColor="#9AA39C"
+          value={values.altitude}
+          onChangeText={text =>
+            changeHandler('altitude', text)
+          }
+          placeholder="e.g. 2925"
+          placeholderTextColor="#9AA3A8"
           keyboardType="numeric"
         />
 
+        {/* DIFFICULTY */}
+
+        <Text style={styles.label}>
+          Difficulty
+        </Text>
+
+        <View style={styles.difficultyRow}>
+          {['Easy', 'Medium', 'Hard'].map(level => (
+            <TouchableOpacity
+              key={level}
+              style={[
+                styles.difficultyButton,
+                values.difficulty === level &&
+                  styles.difficultyButtonActive,
+              ]}
+              onPress={() =>
+                changeHandler(
+                  'difficulty',
+                  level
+                )
+              }
+            >
+              <Text
+                style={[
+                  styles.difficultyText,
+                  values.difficulty === level &&
+                    styles.difficultyTextActive,
+                ]}
+              >
+                {level}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
         {/* CREATE */}
 
-        <TouchableOpacity style={styles.createButton}>
+        <TouchableOpacity
+          style={styles.createButton}
+          onPress={submitHandler}
+        >
           <Text style={styles.createButtonText}>
-            Create Hike
+            Create Mountain
           </Text>
         </TouchableOpacity>
+
       </View>
     </ScrollView>
   );
@@ -196,7 +403,7 @@ export default function CreateEditMountainScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F8F5',
+    backgroundColor: '#F2F5F7',
   },
 
   content: {
@@ -207,13 +414,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 30,
     fontWeight: '800',
-    color: '#25352A',
+    color: '#26343A',
     marginTop: 10,
   },
 
   subtitle: {
     fontSize: 14,
-    color: '#7B857D',
+    color: '#71818A',
     marginTop: 6,
     marginBottom: 25,
     lineHeight: 20,
@@ -224,13 +431,13 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E2E8E3',
+    borderColor: '#DDE5E8',
   },
 
   label: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#354238',
+    color: '#35434A',
     marginBottom: 8,
     marginTop: 15,
   },
@@ -238,12 +445,12 @@ const styles = StyleSheet.create({
   input: {
     height: 48,
     borderWidth: 1,
-    borderColor: '#DDE5DE',
+    borderColor: '#D7E1E5',
     borderRadius: 12,
     paddingHorizontal: 14,
     fontSize: 14,
-    color: '#25352A',
-    backgroundColor: '#FAFCFA',
+    color: '#26343A',
+    backgroundColor: '#FAFCFC',
   },
 
   textArea: {
@@ -252,49 +459,44 @@ const styles = StyleSheet.create({
   },
 
   photoArea: {
-    height: 210,
+    height: 190,
     borderWidth: 1.5,
-    borderColor: '#C9D8CC',
+    borderColor: '#B8CBD2',
     borderStyle: 'dashed',
     borderRadius: 16,
-    backgroundColor: '#F8FBF8',
+    backgroundColor: '#F6FAFB',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 15,
   },
 
   photoIcon: {
-    fontSize: 38,
-    marginBottom: 8,
+    fontSize: 40,
+    marginBottom: 7,
   },
 
   photoTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#25352A',
+    color: '#26343A',
   },
 
   photoSubtitle: {
     fontSize: 12,
-    color: '#89938B',
+    color: '#71818A',
     marginTop: 5,
     textAlign: 'center',
-  },
-
-  photoButtons: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 15,
   },
 
   photoButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 18,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#E7F1E8',
+    backgroundColor: '#E6F0F3',
+    marginTop: 15,
   },
 
   photoButtonIcon: {
@@ -305,87 +507,21 @@ const styles = StyleSheet.create({
   photoButtonText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#3E7B4D',
+    color: '#477D91',
   },
 
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#25352A',
+    color: '#26343A',
     marginTop: 25,
     marginBottom: 5,
   },
 
   sectionSubtitle: {
     fontSize: 12,
-    color: '#89938B',
-    marginBottom: 12,
-  },
-
-  searchContainer: {
-    height: 48,
-    borderWidth: 1,
-    borderColor: '#DDE5DE',
-    borderRadius: 12,
-    backgroundColor: '#FAFCFA',
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 13,
-  },
-
-  searchIcon: {
-    fontSize: 17,
-    marginRight: 8,
-  },
-
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    color: '#25352A',
-  },
-
-  mapPlaceholder: {
-    height: 180,
-    marginTop: 12,
-    borderRadius: 16,
-    backgroundColor: '#EAF1EA',
-    borderWidth: 1,
-    borderColor: '#D5E0D6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  mapIcon: {
-    fontSize: 30,
-    marginBottom: 6,
-  },
-
-  mapTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#25352A',
-  },
-
-  mapSubtitle: {
-    fontSize: 12,
-    color: '#7B857D',
-    marginTop: 4,
-  },
-
-  mapButton: {
-    marginTop: 12,
-    paddingHorizontal: 18,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: '#3E7B4D',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  mapButtonText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
+    color: '#71818A',
+    marginBottom: 5,
   },
 
   row: {
@@ -407,22 +543,31 @@ const styles = StyleSheet.create({
     height: 45,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#DDE5DE',
+    borderColor: '#D7E1E5',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FAFCFA',
+    backgroundColor: '#FAFCFC',
+  },
+
+  difficultyButtonActive: {
+    backgroundColor: '#477D91',
+    borderColor: '#477D91',
   },
 
   difficultyText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#59645C',
+    color: '#59666C',
+  },
+
+  difficultyTextActive: {
+    color: '#FFFFFF',
   },
 
   createButton: {
     height: 52,
     borderRadius: 14,
-    backgroundColor: '#3E7B4D',
+    backgroundColor: '#477D91',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 28,
