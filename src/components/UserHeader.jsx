@@ -13,7 +13,7 @@ export default function UserHeader( {navigation} ) {
                 </Text>
             </View>
 
-            <TouchableOpacity style={styles.profileButton} onPress={() => navigation.navigate("Profile")}>
+            <TouchableOpacity style={styles.profileButton} >
                 <Text style={styles.profileText}>👤</Text>
             </TouchableOpacity>
         </View>

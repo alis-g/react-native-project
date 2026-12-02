@@ -5,8 +5,11 @@ import {
     StyleSheet,
     TouchableOpacity,
 } from 'react-native';
+import useAuth from '../contexts/auth-context/useAuth';
 
-export default function ProfileScreen() {
+
+export default function ProfileScreen({navigation}) {
+    const {logout} = useAuth()
     return (
         <ScrollView
             style={styles.container}
@@ -55,7 +58,7 @@ export default function ProfileScreen() {
             </Text>
 
             <View style={styles.menuCard}>
-                <TouchableOpacity style={styles.menuItem}>
+                <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate("MyFavorites")}>
                     <View style={styles.menuIcon}>
                         <Text>♡</Text>
                     </View>
@@ -75,18 +78,38 @@ export default function ProfileScreen() {
 
                 <View style={styles.divider} />
 
-                <TouchableOpacity style={styles.menuItem}>
+                <TouchableOpacity style={styles.menuItem} onPress={()=> navigation.navigate("Info")}>
                     <View style={styles.menuIcon}>
-                        <Text>⚙</Text>
+                        <Text>ⓘ</Text>
                     </View>
 
                     <View style={styles.menuTextContainer}>
                         <Text style={styles.menuTitle}>
-                            Settings
+                            Information
                         </Text>
 
                         <Text style={styles.menuSubtitle}>
-                            Manage your preferences
+                            About us
+                        </Text>
+                    </View>
+
+                    <Text style={styles.arrow}>›</Text>
+                </TouchableOpacity>
+
+                <View style={styles.divider} />
+
+                <TouchableOpacity style={styles.menuItem} onPress={logout}>
+                    <View style={styles.menuIcon}>
+                        <Text>↪</Text>
+                    </View>
+
+                    <View style={styles.menuTextContainer}>
+                        <Text style={styles.menuTitle}>
+                            Logout
+                        </Text>
+
+                        <Text style={styles.menuSubtitle}>
+                            Logout from your account
                         </Text>
                     </View>
 

@@ -1,138 +1,205 @@
-
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity,} from 'react-native'; 
+import {
+    View,
+    Text,
+    StyleSheet,
+    ScrollView,
+    TouchableOpacity,
+} from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 
 export default function MyMountainsScreen({ navigation }) {
     return (
-        <ScrollView style={styles.container}>
-
+        <ScrollView
+            style={styles.container}
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+        >
             {/* Header */}
+
             <View style={styles.header}>
                 <View>
-                    <Text style={styles.title}>My Hikes</Text>
+                    <Text style={styles.title}>
+                        My Mountains
+                    </Text>
+
                     <Text style={styles.subtitle}>
-                        Your mountain adventures
+                        Your saved mountain places
                     </Text>
                 </View>
 
                 <TouchableOpacity
                     style={styles.addButton}
                     onPress={() => navigation.navigate('AddHike')}
+                    activeOpacity={0.8}
                 >
                     <Ionicons
                         name="add"
-                        size={28}
+                        size={27}
                         color="#FFFFFF"
                     />
                 </TouchableOpacity>
             </View>
 
             {/* Stats */}
+
             <View style={styles.statsContainer}>
 
                 <View style={styles.stat}>
-                    <Text style={styles.statNumber}>12</Text>
-                    <Text style={styles.statText}>Hikes</Text>
+                    <Text style={styles.statNumber}>
+                        12
+                    </Text>
+
+                    <Text style={styles.statText}>
+                        Saved
+                    </Text>
                 </View>
 
                 <View style={styles.stat}>
-                    <Text style={styles.statNumber}>87</Text>
-                    <Text style={styles.statText}>KM</Text>
+                    <Text style={styles.statNumber}>
+                        8
+                    </Text>
+
+                    <Text style={styles.statText}>
+                        Visited
+                    </Text>
                 </View>
 
                 <View style={styles.stat}>
-                    <Text style={styles.statNumber}>4.3k</Text>
-                    <Text style={styles.statText}>Elevation</Text>
+                    <Text style={styles.statNumber}>
+                        2,925
+                    </Text>
+
+                    <Text style={styles.statText}>
+                        Highest (m)
+                    </Text>
                 </View>
 
             </View>
 
-            <Text style={styles.sectionTitle}>Recent Hikes</Text>
+            <Text style={styles.sectionTitle}>
+                Saved Mountains
+            </Text>
 
-            {/* Hike 1 */}
-            <TouchableOpacity style={styles.hikeCard}>
+            {/* Mountain 1 */}
+
+            <TouchableOpacity
+                style={styles.mountainCard}
+                activeOpacity={0.8}
+            >
                 <View style={styles.iconContainer}>
                     <Ionicons
-                        name="footsteps-outline"
-                        size={28}
-                        color="#315C3B"
+                        name="heart"
+                        size={24}
+                        color="#477D91"
                     />
                 </View>
 
-                <View style={styles.hikeInfo}>
-                    <Text style={styles.hikeTitle}>Cherni Vrah</Text>
-                    <Text style={styles.hikeLocation}>
-                        📍 Vitosha Mountain
+                <View style={styles.mountainInfo}>
+                    <Text style={styles.mountainTitle}>
+                        Rila
+                    </Text>
+
+                    <Text style={styles.mountainLocation}>
+                        📍 Rila, Bulgaria
                     </Text>
 
                     <View style={styles.details}>
-                        <Text style={styles.detail}>🥾 8.4 km</Text>
-                        <Text style={styles.detail}>⏱️ 3h 20m</Text>
+                        <Text style={styles.detail}>
+                            ⛰️ 2,925 m
+                        </Text>
+
+                        <Text style={styles.detail}>
+                            Hard
+                        </Text>
                     </View>
                 </View>
 
                 <Ionicons
                     name="chevron-forward"
-                    size={22}
-                    color="#999"
+                    size={21}
+                    color="#9AA3A8"
                 />
             </TouchableOpacity>
 
-            {/* Hike 2 */}
-            <TouchableOpacity style={styles.hikeCard}>
+            {/* Mountain 2 */}
+
+            <TouchableOpacity
+                style={styles.mountainCard}
+                activeOpacity={0.8}
+            >
                 <View style={styles.iconContainer}>
                     <Ionicons
-                        name="footsteps-outline"
-                        size={28}
-                        color="#315C3B"
+                        name="heart"
+                        size={24}
+                        color="#477D91"
                     />
                 </View>
 
-                <View style={styles.hikeInfo}>
-                    <Text style={styles.hikeTitle}>Musala</Text>
-                    <Text style={styles.hikeLocation}>
-                        📍 Rila Mountain
+                <View style={styles.mountainInfo}>
+                    <Text style={styles.mountainTitle}>
+                        Vitosha
+                    </Text>
+
+                    <Text style={styles.mountainLocation}>
+                        📍 Vitosha, Bulgaria
                     </Text>
 
                     <View style={styles.details}>
-                        <Text style={styles.detail}>🥾 12.1 km</Text>
-                        <Text style={styles.detail}>⏱️ 4h 20m</Text>
+                        <Text style={styles.detail}>
+                            ⛰️ 2,290 m
+                        </Text>
+
+                        <Text style={styles.detail}>
+                            Medium
+                        </Text>
                     </View>
                 </View>
 
                 <Ionicons
                     name="chevron-forward"
-                    size={22}
-                    color="#999"
+                    size={21}
+                    color="#9AA3A8"
                 />
             </TouchableOpacity>
 
-            {/* Hike 3 */}
-            <TouchableOpacity style={styles.hikeCard}>
+            {/* Mountain 3 */}
+
+            <TouchableOpacity
+                style={styles.mountainCard}
+                activeOpacity={0.8}
+            >
                 <View style={styles.iconContainer}>
                     <Ionicons
-                        name="footsteps-outline"
-                        size={28}
-                        color="#315C3B"
+                        name="heart"
+                        size={24}
+                        color="#477D91"
                     />
                 </View>
 
-                <View style={styles.hikeInfo}>
-                    <Text style={styles.hikeTitle}>Vihren</Text>
-                    <Text style={styles.hikeLocation}>
-                        📍 Pirin Mountain
+                <View style={styles.mountainInfo}>
+                    <Text style={styles.mountainTitle}>
+                        Pirin
+                    </Text>
+
+                    <Text style={styles.mountainLocation}>
+                        📍 Pirin, Bulgaria
                     </Text>
 
                     <View style={styles.details}>
-                        <Text style={styles.detail}>🥾 10.2 km</Text>
-                        <Text style={styles.detail}>⏱️ 4h 05m</Text>
+                        <Text style={styles.detail}>
+                            ⛰️ 2,914 m
+                        </Text>
+
+                        <Text style={styles.detail}>
+                            Hard
+                        </Text>
                     </View>
                 </View>
 
                 <Ionicons
                     name="chevron-forward"
-                    size={22}
-                    color="#999"
+                    size={21}
+                    color="#9AA3A8"
                 />
             </TouchableOpacity>
 
@@ -143,8 +210,13 @@ export default function MyMountainsScreen({ navigation }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F4F7F4',
+        backgroundColor: '#F2F5F7',
+    },
+
+    content: {
         padding: 20,
+        paddingTop: 25,
+        paddingBottom: 40,
     },
 
     header: {
@@ -155,63 +227,70 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: '#1F3D2B',
+        fontSize: 30,
+        fontWeight: '800',
+        color: '#26343A',
     },
 
     subtitle: {
-        color: '#777',
+        fontSize: 14,
+        color: '#71818A',
         marginTop: 5,
     },
 
     addButton: {
         width: 48,
         height: 48,
-        borderRadius: 24,
-        backgroundColor: '#315C3B',
+        borderRadius: 14,
+        backgroundColor: '#477D91',
         justifyContent: 'center',
         alignItems: 'center',
     },
 
     statsContainer: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        gap: 10,
         marginBottom: 30,
     },
 
     stat: {
+        flex: 1,
+        height: 92,
         backgroundColor: '#FFFFFF',
-        width: '31%',
-        paddingVertical: 18,
-        borderRadius: 14,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: '#DDE5E8',
         alignItems: 'center',
+        justifyContent: 'center',
     },
 
     statNumber: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: '#315C3B',
+        fontSize: 21,
+        fontWeight: '800',
+        color: '#477D91',
     },
 
     statText: {
-        fontSize: 12,
-        color: '#777',
+        fontSize: 11,
+        color: '#71818A',
         marginTop: 5,
+        textAlign: 'center',
     },
 
     sectionTitle: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: '#1F3D2B',
-        marginBottom: 12,
+        fontSize: 22,
+        fontWeight: '800',
+        color: '#26343A',
+        marginBottom: 14,
     },
 
-    hikeCard: {
+    mountainCard: {
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
+        borderWidth: 1,
+        borderColor: '#DDE5E8',
         padding: 15,
-        marginBottom: 15,
+        marginBottom: 12,
         flexDirection: 'row',
         alignItems: 'center',
     },
@@ -219,37 +298,37 @@ const styles = StyleSheet.create({
     iconContainer: {
         width: 52,
         height: 52,
-        borderRadius: 26,
-        backgroundColor: '#DCE8DE',
+        borderRadius: 15,
+        backgroundColor: '#E6F0F3',
         justifyContent: 'center',
         alignItems: 'center',
-        marginRight: 12,
+        marginRight: 13,
     },
 
-    hikeInfo: {
+    mountainInfo: {
         flex: 1,
     },
 
-    hikeTitle: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: '#1F3D2B',
+    mountainTitle: {
+        fontSize: 16,
+        fontWeight: '800',
+        color: '#26343A',
     },
 
-    hikeLocation: {
-        color: '#777',
-        fontSize: 13,
+    mountainLocation: {
+        color: '#71818A',
+        fontSize: 12,
         marginTop: 4,
     },
 
     details: {
         flexDirection: 'row',
         marginTop: 8,
-        gap: 15,
+        gap: 14,
     },
 
     detail: {
-        color: '#555',
-        fontSize: 13,
+        color: '#59666C',
+        fontSize: 12,
     },
 });

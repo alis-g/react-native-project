@@ -1,9 +1,9 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import InfoScreen from "../screens/InfoScreen";
 import AllMountainsScreen from "../screens/AllMountainsScreen";
 import HomeNavigation from "./HomeNavigation";
 
 import Ionicons from "@react-native-vector-icons/ionicons";
+import ProfileNavigation from "./ProfileNavigation";
 
 const Tabs = createBottomTabNavigator();
 
@@ -29,6 +29,7 @@ export default function TabsNavigation() {
                 name="AllMountains"
                 component={AllMountainsScreen}
                 options={{
+                    headerShown: false,
                     tabBarIcon: ({ color, size }) => (
                         <Ionicons
                             name="trail-sign-outline"
@@ -40,12 +41,13 @@ export default function TabsNavigation() {
             />
 
             <Tabs.Screen
-                name="Info"
-                component={InfoScreen}
+                name="ProfileNav"
+                component={ProfileNavigation}
                 options={{
+                    headerShown: false,
                     tabBarIcon: ({ color, size }) => (
                         <Ionicons
-                            name="information"
+                            name="person-outline"
                             color={color}
                             size={size}
                         />
