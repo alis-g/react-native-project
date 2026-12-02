@@ -46,10 +46,31 @@ export default function AuthProvider({ children }) {
         }
     };
 
-    const logout = () => {
-        setAuth(null);
-    };
+const logout = async () => {
+    try {
+        if (auth?.access_token) {
+            try {
+                await authApi.logout(auth.access_token);
+            } catch (error) {
+                console.log('Server logout failed:', error.response?.data);
 
+                // Ако token-ът е изтекъл, локално пак logout-ваме.
+                if (error.response?.data?.error_code !== 'bad_jwt') {
+                    throw error;
+                }
+            }
+        }
+
+        setAuth(null);
+    } catch (error) {
+        Alert.alert(
+            'Logout failed',
+            getErrorMessage(error)
+        );
+
+        throw error;
+    }
+};
     const value = {
         auth,
         register,
