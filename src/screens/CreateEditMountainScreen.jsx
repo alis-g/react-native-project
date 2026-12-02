@@ -180,6 +180,7 @@ export default function CreateEditMountainScreen() {
       style={styles.container}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.title}>
         Add Mountain
@@ -215,6 +216,7 @@ export default function CreateEditMountainScreen() {
           <TouchableOpacity
             style={styles.photoButton}
             onPress={chooseFromGalleryHandler}
+            activeOpacity={0.75}
           >
             <Text style={styles.photoButtonIcon}>
               🖼️
@@ -272,23 +274,45 @@ export default function CreateEditMountainScreen() {
         </Text>
 
         <Text style={styles.sectionSubtitle}>
-          Search for a place or select a location on the map.
+          Search for a place or choose a location on the map.
         </Text>
 
-        <View style={styles.searchContainer}>
-          <Text style={styles.searchIcon}>
-            🔍
-          </Text>
+        <View style={styles.locationSection}>
 
-          <TextInput
-            style={styles.searchInput}
-            value={values.location}
-            onChangeText={text =>
-              changeHandler('location', text)
-            }
-            placeholder="Search for a mountain or place..."
-            placeholderTextColor="#9AA3A8"
-          />
+          {/* SEARCH */}
+
+          <View style={styles.searchContainer}>
+            <Text style={styles.searchIcon}>
+              🔍
+            </Text>
+
+            <TextInput
+              style={styles.searchInput}
+              value={values.location}
+              onChangeText={text =>
+                changeHandler('location', text)
+              }
+              placeholder="Search for a mountain or place"
+              placeholderTextColor="#9AA3A8"
+            />
+          </View>
+
+          {/* CURRENT LOCATION */}
+
+          <TouchableOpacity
+            style={styles.currentLocationButton}
+            onPress={useCurrentLocationHandler}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.currentLocationIcon}>
+              📍
+            </Text>
+
+            <Text style={styles.currentLocationText}>
+              Use Current Location
+            </Text>
+          </TouchableOpacity>
+
         </View>
 
         {/* MAP */}
@@ -312,25 +336,19 @@ export default function CreateEditMountainScreen() {
           >
             <Marker
               coordinate={coordinates}
-              title={values.location || 'Selected location'}
+              title={
+                values.location ||
+                'Selected location'
+              }
             />
           </MapView>
+
+          <View style={styles.mapHint}>
+            <Text style={styles.mapHintText}>
+              Tap on the map to select a location
+            </Text>
+          </View>
         </View>
-
-        {/* CURRENT LOCATION */}
-
-        <TouchableOpacity
-          style={styles.currentLocationButton}
-          onPress={useCurrentLocationHandler}
-        >
-          <Text style={styles.currentLocationIcon}>
-            📍
-          </Text>
-
-          <Text style={styles.currentLocationText}>
-            Use Current Location
-          </Text>
-        </TouchableOpacity>
 
         {/* ALTITUDE */}
 
@@ -370,6 +388,7 @@ export default function CreateEditMountainScreen() {
                   level
                 )
               }
+              activeOpacity={0.75}
             >
               <Text
                 style={[
@@ -389,6 +408,7 @@ export default function CreateEditMountainScreen() {
         <TouchableOpacity
           style={styles.createButton}
           onPress={submitHandler}
+          activeOpacity={0.8}
         >
           <Text style={styles.createButtonText}>
             Create Mountain
@@ -458,6 +478,8 @@ const styles = StyleSheet.create({
     paddingTop: 13,
   },
 
+  /* PHOTO */
+
   photoArea: {
     height: 190,
     borderWidth: 1.5,
@@ -510,6 +532,8 @@ const styles = StyleSheet.create({
     color: '#477D91',
   },
 
+  /* LOCATION */
+
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
@@ -521,17 +545,97 @@ const styles = StyleSheet.create({
   sectionSubtitle: {
     fontSize: 12,
     color: '#71818A',
-    marginBottom: 5,
+    marginBottom: 10,
+    lineHeight: 18,
   },
 
-  row: {
+  locationSection: {
+    width: '100%',
+  },
+
+  searchContainer: {
+    height: 50,
     flexDirection: 'row',
-    gap: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#D4E0E4',
+    borderRadius: 13,
+    backgroundColor: '#FAFCFC',
+    paddingHorizontal: 13,
   },
 
-  half: {
+  searchIcon: {
+    fontSize: 17,
+    marginRight: 9,
+    opacity: 0.7,
+  },
+
+  searchInput: {
+    flex: 1,
+    height: '100%',
+    fontSize: 14,
+    color: '#26343A',
+    paddingVertical: 0,
+  },
+
+  currentLocationButton: {
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#D5E2E6',
+    backgroundColor: '#F3F8FA',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 9,
+  },
+
+  currentLocationIcon: {
+    fontSize: 16,
+    marginRight: 7,
+  },
+
+  currentLocationText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#477D91',
+  },
+
+  /* MAP */
+
+  mapContainer: {
+    height: 230,
+    borderRadius: 15,
+    overflow: 'hidden',
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: '#D7E1E5',
+    position: 'relative',
+  },
+
+  map: {
     flex: 1,
   },
+
+  mapHint: {
+    position: 'absolute',
+    bottom: 10,
+    left: 10,
+    right: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderRadius: 9,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+  },
+
+  mapHintText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#59666C',
+  },
+
+  /* DIFFICULTY */
 
   difficultyRow: {
     flexDirection: 'row',
@@ -563,6 +667,8 @@ const styles = StyleSheet.create({
   difficultyTextActive: {
     color: '#FFFFFF',
   },
+
+  /* CREATE */
 
   createButton: {
     height: 52,

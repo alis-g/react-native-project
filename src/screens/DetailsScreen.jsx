@@ -1,11 +1,19 @@
+import {
+    View,
+    Text,
+    Image,
+    ScrollView,
+    StyleSheet,
+} from 'react-native';
 
-import { View, Text, Image, ScrollView, StyleSheet, } from 'react-native';
 export default function MountainDetailsScreen() {
     return (
         <ScrollView
             style={styles.container}
             showsVerticalScrollIndicator={false}
         >
+            {/* HERO */}
+
             <View style={styles.hero}>
                 <Image
                     source={{
@@ -17,7 +25,9 @@ export default function MountainDetailsScreen() {
                 <View style={styles.overlay} />
 
                 <View style={styles.favoriteButton}>
-                    <Text style={styles.favoriteIcon}>♡</Text>
+                    <Text style={styles.favoriteIcon}>
+                        ♡
+                    </Text>
                 </View>
 
                 <View style={styles.heroContent}>
@@ -26,7 +36,9 @@ export default function MountainDetailsScreen() {
                     </Text>
 
                     <View style={styles.locationRow}>
-                        <Text style={styles.locationIcon}>●</Text>
+                        <Text style={styles.locationIcon}>
+                            ●
+                        </Text>
 
                         <Text style={styles.location}>
                             Rila, Bulgaria
@@ -35,12 +47,18 @@ export default function MountainDetailsScreen() {
                 </View>
             </View>
 
+            {/* CONTENT */}
+
             <View style={styles.content}>
+
+                {/* MOUNTAIN DETAILS */}
+
                 <Text style={styles.sectionTitle}>
                     Mountain details
                 </Text>
 
                 <View style={styles.statsContainer}>
+
                     <View style={styles.statCard}>
                         <Text style={styles.statLabel}>
                             DIFFICULTY
@@ -60,7 +78,10 @@ export default function MountainDetailsScreen() {
                             2,925 m
                         </Text>
                     </View>
+
                 </View>
+
+                {/* ABOUT */}
 
                 <Text style={styles.aboutTitle}>
                     About
@@ -73,6 +94,8 @@ export default function MountainDetailsScreen() {
                     It is home to some of the highest peaks in
                     the Balkans.
                 </Text>
+
+                {/* COMMENTS */}
 
                 <View style={styles.commentsHeader}>
                     <Text style={styles.commentsTitle}>
@@ -132,6 +155,7 @@ export default function MountainDetailsScreen() {
                         favorite mountains so far.
                     </Text>
                 </View>
+
             </View>
         </ScrollView>
     );
@@ -140,8 +164,10 @@ export default function MountainDetailsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F3F7FC',
+        backgroundColor: '#F2F5F7',
     },
+
+    /* HERO */
 
     hero: {
         height: 330,
@@ -155,29 +181,29 @@ const styles = StyleSheet.create({
 
     overlay: {
         position: 'absolute',
+        top: 0,
         left: 0,
         right: 0,
-        top: 0,
         bottom: 0,
-        backgroundColor: 'rgba(10, 35, 55, 0.32)',
+        backgroundColor: 'rgba(24, 52, 62, 0.38)',
     },
 
     favoriteButton: {
         position: 'absolute',
         top: 20,
         right: 20,
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: 'rgba(255, 255, 255, 0.92)',
+        width: 46,
+        height: 46,
+        borderRadius: 23,
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
         alignItems: 'center',
         justifyContent: 'center',
     },
 
     favoriteIcon: {
         fontSize: 28,
-        color: '#39709F',
         lineHeight: 31,
+        color: '#477D91',
     },
 
     heroContent: {
@@ -188,10 +214,10 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 40,
-        fontWeight: '900',
+        fontSize: 38,
+        fontWeight: '800',
         color: '#FFFFFF',
-        marginBottom: 8,
+        marginBottom: 7,
     },
 
     locationRow: {
@@ -200,15 +226,18 @@ const styles = StyleSheet.create({
     },
 
     locationIcon: {
-        fontSize: 9,
+        fontSize: 8,
         color: '#FFFFFF',
         marginRight: 7,
     },
 
     location: {
         fontSize: 14,
+        fontWeight: '500',
         color: '#FFFFFF',
     },
+
+    /* CONTENT */
 
     content: {
         padding: 20,
@@ -218,9 +247,11 @@ const styles = StyleSheet.create({
     sectionTitle: {
         fontSize: 22,
         fontWeight: '800',
-        color: '#183B5B',
+        color: '#26343A',
         marginBottom: 14,
     },
+
+    /* STATS */
 
     statsContainer: {
         flexDirection: 'row',
@@ -229,46 +260,52 @@ const styles = StyleSheet.create({
 
     statCard: {
         flex: 1,
+        height: 105,
         backgroundColor: '#FFFFFF',
-        borderRadius: 18,
+        borderRadius: 16,
         borderWidth: 1,
-        borderColor: '#DCE7F1',
-        padding: 18,
+        borderColor: '#DDE5E8',
+        padding: 16,
+        justifyContent: 'center',
     },
 
     statLabel: {
-        fontSize: 11,
+        fontSize: 10,
         fontWeight: '800',
-        letterSpacing: 1,
-        color: '#8B9AAF',
-        marginBottom: 9,
+        letterSpacing: 0.8,
+        color: '#8A989E',
+        marginBottom: 8,
     },
 
     difficulty: {
-        fontSize: 25,
-        fontWeight: '900',
-        color: '#39709F',
+        fontSize: 24,
+        fontWeight: '800',
+        color: '#477D91',
     },
 
     statValue: {
-        fontSize: 23,
-        fontWeight: '900',
-        color: '#183B5B',
+        fontSize: 22,
+        fontWeight: '800',
+        color: '#26343A',
     },
+
+    /* ABOUT */
 
     aboutTitle: {
         fontSize: 22,
         fontWeight: '800',
-        color: '#183B5B',
+        color: '#26343A',
         marginTop: 28,
-        marginBottom: 10,
+        marginBottom: 9,
     },
 
     description: {
-        fontSize: 15,
-        lineHeight: 24,
-        color: '#71859A',
+        fontSize: 14,
+        lineHeight: 23,
+        color: '#71818A',
     },
+
+    /* COMMENTS */
 
     commentsHeader: {
         flexDirection: 'row',
@@ -280,7 +317,7 @@ const styles = StyleSheet.create({
     commentsTitle: {
         fontSize: 22,
         fontWeight: '800',
-        color: '#183B5B',
+        color: '#26343A',
     },
 
     commentsCount: {
@@ -289,8 +326,8 @@ const styles = StyleSheet.create({
         height: 28,
         paddingHorizontal: 8,
         borderRadius: 14,
-        backgroundColor: '#DCEBFA',
-        color: '#39709F',
+        backgroundColor: '#E6F0F3',
+        color: '#477D91',
         fontSize: 12,
         fontWeight: '800',
         textAlign: 'center',
@@ -299,11 +336,11 @@ const styles = StyleSheet.create({
 
     commentCard: {
         backgroundColor: '#FFFFFF',
-        borderRadius: 16,
+        borderRadius: 15,
         borderWidth: 1,
-        borderColor: '#DCE7F1',
-        padding: 16,
-        marginBottom: 12,
+        borderColor: '#DDE5E8',
+        padding: 15,
+        marginBottom: 11,
     },
 
     commentTop: {
@@ -314,19 +351,19 @@ const styles = StyleSheet.create({
     },
 
     commentName: {
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: '800',
-        color: '#183B5B',
+        color: '#26343A',
     },
 
     commentDate: {
-        fontSize: 12,
-        color: '#9AA9B8',
+        fontSize: 11,
+        color: '#9AA3A8',
     },
 
     commentText: {
         fontSize: 14,
         lineHeight: 21,
-        color: '#71859A',
+        color: '#71818A',
     },
 });

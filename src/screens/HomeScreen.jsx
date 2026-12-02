@@ -1,9 +1,7 @@
 
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, } from 'react-native';
-import RecommendedRoutes from '../components/ReccomendedMountains';
 import { useEffect, useState } from 'react';
-import { mountainsApi, routesApi } from '../api';
-import MapView from 'react-native-maps';
+import { mountainsApi } from '../api';
 import * as Location from 'expo-location';
 import MapComponent from '../components/MapComponent';
 import RecommendedMountains from '../components/ReccomendedMountains';
