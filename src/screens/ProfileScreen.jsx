@@ -9,7 +9,7 @@ import useAuth from '../contexts/auth-context/useAuth';
 
 
 export default function ProfileScreen({navigation}) {
-    const {logout} = useAuth()
+    const { logout, userName } = useAuth()
     return (
         <ScrollView
             style={styles.container}
@@ -24,7 +24,7 @@ export default function ProfileScreen({navigation}) {
                 </View>
 
                 <View style={styles.profileInfo}>
-                    <Text style={styles.name}>Alex</Text>
+                    <Text style={styles.name}>{userName}</Text>
 
                     <Text style={styles.email}>
                         alex@example.com

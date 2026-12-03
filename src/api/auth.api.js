@@ -4,7 +4,9 @@ export const register = async(email, password, name) => {
     const result = await auth.post('/signup', {
         email,
         password,
+        data: {
         displayName: name
+        }
     })
 
     return result.data

@@ -6,6 +6,8 @@ import { getErrorMessage } from "../../utils/errorUtils";
 
 export default function AuthProvider({ children }) {
     const [auth, setAuth] = useSecureState('auth', null);
+    const user = auth?.user
+    const userName = user?.user_metadata?.displayName || 'User'
 
     const register = async (email, password, fullName) => {
         try {
@@ -54,7 +56,6 @@ const logout = async () => {
             } catch (error) {
                 console.log('Server logout failed:', error.response?.data);
 
-                // Ако token-ът е изтекъл, локално пак logout-ваме.
                 if (error.response?.data?.error_code !== 'bad_jwt') {
                     throw error;
                 }
@@ -73,6 +74,8 @@ const logout = async () => {
 };
     const value = {
         auth,
+        user,
+        userName,
         register,
         login,
         logout,
