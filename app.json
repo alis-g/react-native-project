@@ -55,6 +55,12 @@
           "faceIDPermission": "Allow $(PRODUCT_NAME) to access your Face ID biometric data."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0342c3db-57ef-4467-bb73-8d7876877cd8"
+      }
+    },
+    "owner": "alice.g"
   }
 }
