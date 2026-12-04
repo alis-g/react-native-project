@@ -1,5 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 export default function MountainCard({
   id,
@@ -7,41 +13,60 @@ export default function MountainCard({
   name,
   location,
   difficulty,
+  altitude,
 }) {
-  const navigation = useNavigation()
+  const navigation = useNavigation();
+
   return (
     <TouchableOpacity
-      key={id}
       style={styles.card}
-      activeOpacity={0.9}
+      activeOpacity={0.92}
       onPress={() =>
-        navigation.navigate('Details', {mountainId : id})
+        navigation.navigate('Details', {
+          mountainId: id,
+        })
       }
     >
-      <Image
-        source={{ uri: image_url }}
-        style={styles.mountainImage}
-      />
+      <View style={styles.imageContainer}>
+        <Image
+          source={{ uri: image_url }}
+          style={styles.image}
+        />
 
-      <View style={styles.cardContent}>
-        <View style={styles.nameRow}>
-          <Text style={styles.mountainName}>
-            {name}
+        <View style={styles.difficultyBadge}>
+          <View style={styles.dot} />
+
+          <Text style={styles.difficultyText}>
+            {difficulty}
           </Text>
         </View>
+      </View>
 
-        <View style={styles.locationRow}>
-          <Text style={styles.locationIcon}>●</Text>
+      <View style={styles.content}>
+        <Text
+          style={styles.name}
+          numberOfLines={1}
+        >
+          {name}
+        </Text>
 
-          <Text style={styles.location}>
-            {location}
-          </Text>
+        <View style={styles.infoRow}>
+          <View style={styles.locationRow}>
+            <Text style={styles.locationIcon}>●</Text>
 
-          <View style={styles.difficultyBadge}>
-            <Text style={styles.difficultyText}>
-              {difficulty}
+            <Text
+              style={styles.location}
+              numberOfLines={1}
+            >
+              {location}
             </Text>
           </View>
+
+          {altitude && (
+            <Text style={styles.altitude}>
+              {altitude} m
+            </Text>
+          )}
         </View>
       </View>
     </TouchableOpacity>
@@ -54,8 +79,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginBottom: 18,
     overflow: 'hidden',
+
     borderWidth: 1,
-    borderColor: '#DCE7F1',
+    borderColor: '#E1E9EE',
 
     shadowColor: '#183B5B',
     shadowOffset: {
@@ -63,38 +89,83 @@ const styles = StyleSheet.create({
       height: 4,
     },
     shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowRadius: 10,
+
+    elevation: 4,
   },
 
-  mountainImage: {
+  imageContainer: {
     width: '100%',
-    height: 190,
+    height: 200,
+    position: 'relative',
+    backgroundColor: '#E8EEF1',
   },
 
-  cardContent: {
+  image: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+
+  difficultyBadge: {
+    position: 'absolute',
+    top: 13,
+    right: 13,
+
+    flexDirection: 'row',
+    alignItems: 'center',
+
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+
+    borderRadius: 10,
+  },
+
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#477D91',
+    marginRight: 6,
+  },
+
+  difficultyText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#39709F',
+    textTransform: 'capitalize',
+  },
+
+  content: {
     paddingHorizontal: 16,
-    paddingVertical: 15,
+    paddingVertical: 13,
   },
 
-  nameRow: {
+  name: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#183B5B',
     marginBottom: 8,
   },
 
-  mountainName: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#183B5B',
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
 
   locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1,
+    marginRight: 12,
   },
 
   locationIcon: {
-    fontSize: 9,
-    color: '#4C88B5',
+    fontSize: 7,
+    color: '#6E9BB5',
     marginRight: 7,
   },
 
@@ -102,18 +173,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     color: '#71859A',
+    fontWeight: '500',
   },
 
-  difficultyBadge: {
-    backgroundColor: '#E5F0FA',
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 10,
-  },
-
-  difficultyText: {
-    fontSize: 12,
+  altitude: {
+    fontSize: 13,
     fontWeight: '700',
-    color: '#39709F',
+    color: '#477D91',
   },
 });

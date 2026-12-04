@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { mountainsApi } from '../api';
 import * as Location from 'expo-location';
 import MapComponent from '../components/MapComponent';
-import RecommendedMountains from '../components/ReccomendedMountains';
 import UserHeader from '../components/UserHeader';
 import useAuth from '../contexts/auth-context/useAuth';
 import MountainCard from '../components/MountainCard';
+import { TabActions } from '@react-navigation/native';
 
 export default function HomeScreen({ navigation }) {
     const [mountains, setMountains] = useState([]);
@@ -50,7 +50,7 @@ export default function HomeScreen({ navigation }) {
             {/* Explore */}
             <TouchableOpacity
                 style={styles.startCard}
-                onPress={() => navigation.navigate("AddMountain")}
+                onPress={() => navigation.dispatch(TabActions.jumpTo('AllMountains')) }
             >
                 <View style={styles.startContent}>
                     <Text style={styles.startTitle}>
