@@ -1,23 +1,37 @@
+import { useEffect, useState } from 'react';
 import {
     View,
     Text,
     Image,
     ScrollView,
     StyleSheet,
+    Alert,
 } from 'react-native';
+import { mountainsApi } from '../api';
 
-export default function MountainDetailsScreen({navigation}) {
+export default function MountainDetailsScreen({route}) {
+    const { mountainId } = route.params
+    const [mountain, setMountain] = useState(null)
+    useEffect(()=>{
+            mountainsApi.getOne(mountainId)
+            .then(setMountain)
+            .catch((error) => Alert.alert('Error', error.message))
+
+
+    },[mountainId])
+    if (!mountain) {
+    return null;
+}
     return (
         <ScrollView
             style={styles.container}
             showsVerticalScrollIndicator={false}
         >
-            {/* HERO */}
 
             <View style={styles.hero}>
                 <Image
                     source={{
-                        uri: 'https://images.unsplash.com/photo-1634581381301-85a43be2da82?auto=format&fit=crop&w=1200&q=80',
+                        uri: mountain.image_url
                     }}
                     style={styles.image}
                 />
@@ -32,7 +46,7 @@ export default function MountainDetailsScreen({navigation}) {
 
                 <View style={styles.heroContent}>
                     <Text style={styles.title}>
-                        Rila
+                        {mountain.name}
                     </Text>
 
                     <View style={styles.locationRow}>
@@ -41,17 +55,13 @@ export default function MountainDetailsScreen({navigation}) {
                         </Text>
 
                         <Text style={styles.location}>
-                            Rila, Bulgaria
+                            {mountain.location}
                         </Text>
                     </View>
                 </View>
             </View>
 
-            {/* CONTENT */}
-
             <View style={styles.content}>
-
-                {/* MOUNTAIN DETAILS */}
 
                 <Text style={styles.sectionTitle}>
                     Mountain details
@@ -65,7 +75,7 @@ export default function MountainDetailsScreen({navigation}) {
                         </Text>
 
                         <Text style={styles.difficulty}>
-                            Hard
+                            {mountain.difficulty}
                         </Text>
                     </View>
 
@@ -75,7 +85,7 @@ export default function MountainDetailsScreen({navigation}) {
                         </Text>
 
                         <Text style={styles.statValue}>
-                            2,925 m
+                            {mountain.elevation} m
                         </Text>
                     </View>
 
@@ -88,11 +98,7 @@ export default function MountainDetailsScreen({navigation}) {
                 </Text>
 
                 <Text style={styles.description}>
-                    Rila is one of the most impressive mountain
-                    ranges in Bulgaria, known for its dramatic
-                    peaks, alpine lakes and beautiful landscapes.
-                    It is home to some of the highest peaks in
-                    the Balkans.
+                    {mountain.description}
                 </Text>
 
                 {/* COMMENTS */}
