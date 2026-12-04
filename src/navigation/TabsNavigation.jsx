@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import AllMountainsScreen from "../screens/AllMountainsScreen";
-import HomeNavigation from "./HomeNavigation";
+import HomeScreen from "../screens/HomeScreen";
 
 import Ionicons from "@react-native-vector-icons/ionicons";
 import ProfileNavigation from "./ProfileNavigation";
@@ -10,9 +10,10 @@ const Tabs = createBottomTabNavigator();
 export default function TabsNavigation() {
     return (
         <Tabs.Navigator>
+
             <Tabs.Screen
                 name="HomeTab"
-                component={HomeNavigation}
+                component={HomeScreen}
                 options={{
                     headerShown: false,
                     tabBarIcon: ({ color, size }) => (
@@ -26,7 +27,7 @@ export default function TabsNavigation() {
             />
 
             <Tabs.Screen
-                name="AllMountains"
+                name="All Mountains"
                 component={AllMountainsScreen}
                 options={{
                     headerShown: false,
@@ -41,7 +42,7 @@ export default function TabsNavigation() {
             />
 
             <Tabs.Screen
-                name="ProfileNav"
+                name="Profile"
                 component={ProfileNavigation}
                 options={{
                     headerShown: false,
@@ -54,6 +55,7 @@ export default function TabsNavigation() {
                     ),
                 }}
             />
+
         </Tabs.Navigator>
     );
 }

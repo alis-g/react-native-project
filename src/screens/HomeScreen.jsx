@@ -7,6 +7,7 @@ import MapComponent from '../components/MapComponent';
 import RecommendedMountains from '../components/ReccomendedMountains';
 import UserHeader from '../components/UserHeader';
 import useAuth from '../contexts/auth-context/useAuth';
+import MountainCard from '../components/MountainCard';
 
 export default function HomeScreen({ navigation }) {
     const [mountains, setMountains] = useState([]);
@@ -102,10 +103,10 @@ export default function HomeScreen({ navigation }) {
             </View>
 
             {/* Routes */}
-            {mountains.slice(0, 3).map((route) => (
-                <RecommendedMountains
-                    key={route.id}
-                    {...route}
+            {mountains.slice(0, 3).map((mountain) => (
+                <MountainCard
+                    key={mountain.id}
+                    {...mountain}
                 />
             ))}
 

@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, Text, View, TouchableOpacity, Image } from "react-native";
 
 export default function RecommendedMountains({
@@ -5,13 +6,14 @@ export default function RecommendedMountains({
     image_url,
     name,
     location,
-    navigation,
+    
 }) {
+    const navigation = useNavigation()
     return (
         <TouchableOpacity
             style={styles.mountainCard}
             onPress={() =>
-                navigation.navigate('MountainDetails', {
+                navigation.navigate('Details', {
                     mountainId: id,
                 })
             }

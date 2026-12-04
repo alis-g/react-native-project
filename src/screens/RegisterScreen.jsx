@@ -26,7 +26,6 @@ export default function RegisterScreen({ navigation }) {
     };
 
     const submitHandler = async () => {
-      console.log('pressed');
       
         if (
             !values.fullName.trim() ||
@@ -40,8 +39,6 @@ export default function RegisterScreen({ navigation }) {
             );
             return;
         }
-        console.log('2');
-        
 
         if (values.password.length < 6) {
             Alert.alert(
@@ -68,7 +65,7 @@ export default function RegisterScreen({ navigation }) {
                 values.password,
                 values.fullName.trim()
             );
-            console.log('4');
+            
             
         } catch (error) {
           console.log('5');
@@ -78,7 +75,7 @@ export default function RegisterScreen({ navigation }) {
                 error.message || 'Something went wrong.'
             );
         } finally {
-          console.log('6');
+          
           
             setIsLoading(false);
         }

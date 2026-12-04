@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function MountainCard({
@@ -7,11 +8,15 @@ export default function MountainCard({
   location,
   difficulty,
 }) {
+  const navigation = useNavigation()
   return (
     <TouchableOpacity
       key={id}
       style={styles.card}
       activeOpacity={0.9}
+      onPress={() =>
+        navigation.navigate('Details', {mountainId : id})
+      }
     >
       <Image
         source={{ uri: image_url }}
@@ -34,7 +39,7 @@ export default function MountainCard({
 
           <View style={styles.difficultyBadge}>
             <Text style={styles.difficultyText}>
-              {difficulty }
+              {difficulty}
             </Text>
           </View>
         </View>

@@ -6,7 +6,7 @@ import {
     StyleSheet,
 } from 'react-native';
 
-export default function MountainDetailsScreen() {
+export default function MountainDetailsScreen({navigation}) {
     return (
         <ScrollView
             style={styles.container}
