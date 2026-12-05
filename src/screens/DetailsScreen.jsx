@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
     View,
     Text,
@@ -8,9 +8,9 @@ import {
     Alert,
     TouchableOpacity,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { mountainsApi } from '../api';
 import useAuth from '../contexts/auth-context/useAuth';
-import { useFocusEffect } from '@react-navigation/native';
 
 export default function MountainDetailsScreen({ navigation, route }) {
     const { mountainId } = route.params;
@@ -18,14 +18,14 @@ export default function MountainDetailsScreen({ navigation, route }) {
     const [mountain, setMountain] = useState(null);
 
     useFocusEffect(
-    useCallback(() => {
-        mountainsApi.getOne(mountainId)
-            .then(setMountain)
-            .catch((error) =>
-                Alert.alert('Error', error.message)
-            );
-    }, [mountainId])
-);
+        useCallback(() => {
+            mountainsApi.getOne(mountainId)
+                .then(setMountain)
+                .catch((error) =>
+                    Alert.alert('Error', error.message)
+                );
+        }, [mountainId])
+    );
 
     const editHandler = () => {
         navigation.navigate('AddMountain', {
@@ -71,6 +71,8 @@ export default function MountainDetailsScreen({ navigation, route }) {
         return null;
     }
 
+    const isOwner = user?.id === mountain.user_id;
+
     return (
         <ScrollView
             style={styles.container}
@@ -79,7 +81,7 @@ export default function MountainDetailsScreen({ navigation, route }) {
             <View style={styles.hero}>
                 <Image
                     source={{
-                        uri: mountain.image_url
+                        uri: mountain.image_url,
                     }}
                     style={styles.image}
                 />
@@ -144,27 +146,29 @@ export default function MountainDetailsScreen({ navigation, route }) {
                     {mountain.description}
                 </Text>
 
-                <View style={styles.actions}>
-                    <TouchableOpacity
-                        style={styles.editButton}
-                        onPress={editHandler}
-                        activeOpacity={0.8}
-                    >
-                        <Text style={styles.editButtonText}>
-                            Edit Mountain
-                        </Text>
-                    </TouchableOpacity>
+                {isOwner && (
+                    <View style={styles.actions}>
+                        <TouchableOpacity
+                            style={styles.editButton}
+                            onPress={editHandler}
+                            activeOpacity={0.8}
+                        >
+                            <Text style={styles.editButtonText}>
+                                Edit Mountain
+                            </Text>
+                        </TouchableOpacity>
 
-                    <TouchableOpacity
-                        style={styles.deleteButton}
-                        onPress={deleteHandler}
-                        activeOpacity={0.8}
-                    >
-                        <Text style={styles.deleteButtonText}>
-                            Delete Mountain
-                        </Text>
-                    </TouchableOpacity>
-                </View>
+                        <TouchableOpacity
+                            style={styles.deleteButton}
+                            onPress={deleteHandler}
+                            activeOpacity={0.8}
+                        >
+                            <Text style={styles.deleteButtonText}>
+                                Delete Mountain
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
 
                 <View style={styles.commentsHeader}>
                     <Text style={styles.commentsTitle}>
