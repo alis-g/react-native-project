@@ -3,10 +3,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 
@@ -14,6 +14,7 @@ import { mountainsApi } from '../api';
 import { getErrorMessage } from '../utils/errorUtils';
 import PhotoPicker from '../components/PhotoPicker';
 import MapComponent from '../components/MapComponent';
+import FormInput from '../components/FormInput';
 import useAuth from '../contexts/auth-context/useAuth';
 
 export default function CreateEditMountainScreen({ navigation, route }) {
@@ -254,7 +255,7 @@ export default function CreateEditMountainScreen({ navigation, route }) {
         [
           {
             text: 'OK',
-            onPress: () => navigation.goBack(),
+            onPress: () => navigation.navigate('MyMountains'),
           },
         ]
       );
@@ -300,37 +301,23 @@ export default function CreateEditMountainScreen({ navigation, route }) {
           onChange={uri => setImage(uri)}
         />
 
-        <Text style={styles.label}>
-          Mountain Name
-        </Text>
-
-        <TextInput
-          style={styles.input}
+        <FormInput
+          label="Mountain Name"
+          placeholder="e.g. Rila"
           value={values.name}
           onChangeText={text =>
             changeHandler('name', text)
           }
-          placeholder="e.g. Rila"
-          placeholderTextColor="#9AA3A8"
         />
 
-        <Text style={styles.label}>
-          Description
-        </Text>
-
-        <TextInput
-          style={[
-            styles.input,
-            styles.textArea,
-          ]}
+        <FormInput
+          label="Description"
+          placeholder="Describe the mountain..."
+          multiline
           value={values.description}
           onChangeText={text =>
             changeHandler('description', text)
           }
-          placeholder="Describe the mountain..."
-          placeholderTextColor="#9AA3A8"
-          multiline
-          textAlignVertical="top"
         />
 
         <Text style={styles.sectionTitle}>
@@ -341,37 +328,30 @@ export default function CreateEditMountainScreen({ navigation, route }) {
           Search for a place or choose a location on the map.
         </Text>
 
-        <View style={styles.locationSection}>
-          <View style={styles.searchContainer}>
-            <Text style={styles.searchIcon}>
-              🔍
-            </Text>
+        <FormInput
+          label="Location"
+          placeholder="Search for a mountain or place"
+          value={values.location}
+          onChangeText={text =>
+            changeHandler('location', text)
+          }
+        />
 
-            <TextInput
-              style={styles.searchInput}
-              value={values.location}
-              onChangeText={text =>
-                changeHandler('location', text)
-              }
-              placeholder="Search for a mountain or place"
-              placeholderTextColor="#9AA3A8"
-            />
-          </View>
+        <TouchableOpacity
+          style={styles.currentLocationButton}
+          onPress={useCurrentLocationHandler}
+          activeOpacity={0.75}
+        >
+          <Ionicons
+            name="location-outline"
+            size={18}
+            color="#477D91"
+          />
 
-          <TouchableOpacity
-            style={styles.currentLocationButton}
-            onPress={useCurrentLocationHandler}
-            activeOpacity={0.75}
-          >
-            <Text style={styles.currentLocationIcon}>
-              📍
-            </Text>
-
-            <Text style={styles.currentLocationText}>
-              Use Current Location
-            </Text>
-          </TouchableOpacity>
-        </View>
+          <Text style={styles.currentLocationText}>
+            Use Current Location
+          </Text>
+        </TouchableOpacity>
 
         <View style={styles.mapWrapper}>
           <MapComponent
@@ -387,19 +367,14 @@ export default function CreateEditMountainScreen({ navigation, route }) {
           </View>
         </View>
 
-        <Text style={styles.label}>
-          elevation (m)
-        </Text>
-
-        <TextInput
-          style={styles.input}
+        <FormInput
+          label="Elevation (m)"
+          placeholder="e.g. 2925"
+          keyboardType="numeric"
           value={values.elevation}
           onChangeText={text =>
             changeHandler('elevation', text)
           }
-          placeholder="e.g. 2925"
-          placeholderTextColor="#9AA3A8"
-          keyboardType="numeric"
         />
 
         <Text style={styles.label}>
@@ -499,22 +474,6 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
 
-  input: {
-    height: 48,
-    borderWidth: 1,
-    borderColor: '#D7E1E5',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    fontSize: 14,
-    color: '#26343A',
-    backgroundColor: '#FAFCFC',
-  },
-
-  textArea: {
-    height: 110,
-    paddingTop: 13,
-  },
-
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
@@ -530,35 +489,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 
-  locationSection: {
-    width: '100%',
-  },
-
-  searchContainer: {
-    height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#D4E0E4',
-    borderRadius: 13,
-    backgroundColor: '#FAFCFC',
-    paddingHorizontal: 13,
-  },
-
-  searchIcon: {
-    fontSize: 17,
-    marginRight: 9,
-    opacity: 0.7,
-  },
-
-  searchInput: {
-    flex: 1,
-    height: '100%',
-    fontSize: 14,
-    color: '#26343A',
-    paddingVertical: 0,
-  },
-
   currentLocationButton: {
     height: 44,
     borderRadius: 12,
@@ -568,22 +498,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 9,
-  },
-
-  currentLocationIcon: {
-    fontSize: 16,
-    marginRight: 7,
+    marginBottom: 12,
   },
 
   currentLocationText: {
     fontSize: 13,
     fontWeight: '700',
     color: '#477D91',
+    marginLeft: 7,
   },
 
   mapWrapper: {
-    marginTop: 12,
+    marginTop: 0,
     position: 'relative',
   },
 

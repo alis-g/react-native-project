@@ -26,7 +26,6 @@ export default function RegisterScreen({ navigation }) {
     };
 
     const submitHandler = async () => {
-      
         if (
             !values.fullName.trim() ||
             !values.email.trim() ||
@@ -58,25 +57,18 @@ export default function RegisterScreen({ navigation }) {
 
         try {
             setIsLoading(true);
-          console.log('3');
-          
+
             await register(
                 values.email.trim(),
                 values.password,
                 values.fullName.trim()
             );
-            
-            
         } catch (error) {
-          console.log('5');
-          
             Alert.alert(
                 'Registration failed',
                 error.message || 'Something went wrong.'
             );
         } finally {
-          
-          
             setIsLoading(false);
         }
     };
@@ -85,18 +77,18 @@ export default function RegisterScreen({ navigation }) {
         <AuthLayout
             title="Create Account"
             subtitle="Create your account and start exploring new mountains."
-           footer={
-    <Text style={styles.footerText}>
-        Already have an account?{' '}
-        <Pressable
-            onPress={() => navigation.navigate('Login')}
-        >
-            <Text style={styles.footerLink}>
-                Log In
-            </Text>
-        </Pressable>
-    </Text>
-}
+            footer={
+                <Text style={styles.footerText}>
+                    Already have an account?{' '}
+                    <Pressable
+                        onPress={() => navigation.navigate('Login')}
+                    >
+                        <Text style={styles.footerLink}>
+                            Log In
+                        </Text>
+                    </Pressable>
+                </Text>
+            }
         >
             <FormInput
                 label="Full Name"
@@ -105,7 +97,7 @@ export default function RegisterScreen({ navigation }) {
                 autoCapitalize="words"
                 autoComplete="name"
                 value={values.fullName}
-                onChangeText={(text) =>
+                onChangeText={text =>
                     changeHandler('fullName', text)
                 }
             />
@@ -118,7 +110,7 @@ export default function RegisterScreen({ navigation }) {
                 autoCapitalize="none"
                 autoComplete="email"
                 value={values.email}
-                onChangeText={(text) =>
+                onChangeText={text =>
                     changeHandler('email', text)
                 }
             />
@@ -130,7 +122,7 @@ export default function RegisterScreen({ navigation }) {
                 secureTextEntry
                 autoComplete="new-password"
                 value={values.password}
-                onChangeText={(text) =>
+                onChangeText={text =>
                     changeHandler('password', text)
                 }
             />
@@ -142,13 +134,17 @@ export default function RegisterScreen({ navigation }) {
                 secureTextEntry
                 autoComplete="new-password"
                 value={values.confirmPassword}
-                onChangeText={(text) =>
+                onChangeText={text =>
                     changeHandler('confirmPassword', text)
                 }
             />
 
             <PrimaryButton
-                title={isLoading ? 'Creating Account...' : 'Create Account'}
+                title={
+                    isLoading
+                        ? 'Creating Account...'
+                        : 'Create Account'
+                }
                 onPress={submitHandler}
                 disabled={isLoading}
             />

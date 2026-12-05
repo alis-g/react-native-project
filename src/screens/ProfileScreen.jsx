@@ -8,7 +8,7 @@ import {
 import useAuth from '../contexts/auth-context/useAuth';
 
 
-export default function ProfileScreen({navigation}) {
+export default function ProfileScreen({ navigation }) {
     const { logout, userName } = useAuth()
     return (
         <ScrollView
@@ -42,11 +42,14 @@ export default function ProfileScreen({navigation}) {
                     <Text style={styles.statLabel}>Favorites</Text>
                 </View>
 
-                <View style={styles.statCard}>
+                <TouchableOpacity
+                    style={styles.statCard}
+                    onPress={() => navigation.navigate('MyMountains')}
+                    activeOpacity={0.8}
+                >
                     <Text style={styles.statNumber}>8</Text>
-                    <Text style={styles.statLabel}>Visited</Text>
-                </View>
-
+                    <Text style={styles.statLabel}>My mountains</Text>
+                </TouchableOpacity>
                 <View style={styles.statCard}>
                     <Text style={styles.statNumber}>5</Text>
                     <Text style={styles.statLabel}>Comments</Text>
@@ -78,7 +81,7 @@ export default function ProfileScreen({navigation}) {
 
                 <View style={styles.divider} />
 
-                <TouchableOpacity style={styles.menuItem} onPress={()=> navigation.navigate("Info")}>
+                <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate("Info")}>
                     <View style={styles.menuIcon}>
                         <Text>ⓘ</Text>
                     </View>
