@@ -4,6 +4,7 @@ import {
     StyleSheet,
     TouchableOpacity,
     FlatList,
+    Alert,
 } from 'react-native';
 
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -11,7 +12,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 
-import { favoritesApi, mountainsApi } from '../api';
+import { mountainsApi } from '../api';
 import useAuth from '../contexts/auth-context/useAuth';
 
 import ListCard from '../components/ListCard';
@@ -33,7 +34,7 @@ export default function MyMountainsScreen({ navigation }) {
 
             setMountains(userMountains);
         } catch (error) {
-            console.log(error);
+            console.log('LOAD MOUNTAINS ERROR:', error);
         }
     };
 
@@ -59,22 +60,42 @@ export default function MyMountainsScreen({ navigation }) {
         });
     };
 
-    const handleDelete = async mountainId => {
-        try {
-            await mountainsApi.delete(mountainId);
+    const handleDelete = mountain => {
+        Alert.alert(
+            'Delete mountain',
+            `Are you sure you want to delete "${mountain.name}"?`,
+            [
+                {
+                    text: 'Cancel',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await mountainsApi.remove(mountain.id);
 
-            setMountains(current =>
-                current.filter(
-                    mountain => mountain.id !== mountainId
-                )
-            );
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                            setMountains(current =>
+                                current.filter(
+                                    item => item.id !== mountain.id
+                                )
+                            );
+                        } catch (error) {
+                            console.log(
+                                'DELETE MOUNTAIN ERROR:',
+                                error
+                            );
 
-    const handleFavorite = mountainId => {
-        
+                            Alert.alert(
+                                'Error',
+                                'The mountain could not be deleted.'
+                            );
+                        }
+                    },
+                },
+            ]
+        );
     };
 
     const elevations = mountains.map(
@@ -91,14 +112,14 @@ export default function MyMountainsScreen({ navigation }) {
 
     const renderMountain = ({ item }) => (
         <SwipeableCard
+            isOwner={true}
             onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item.id)}
-            onFavorite={() => handleFavorite(item.id)}
+            onDelete={() => handleDelete(item)}
         >
             <ListCard
                 mountain={item}
                 onPress={() =>
-                    navigation.navigate('MountainDetails', {
+                    navigation.navigate('Details', {
                         mountainId: item.id,
                     })
                 }

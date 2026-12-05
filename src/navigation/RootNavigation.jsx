@@ -1,7 +1,11 @@
 import { createStackNavigator } from '@react-navigation/stack';
+
 import TabsNavigation from './TabsNavigation';
 import AuthNavigation from './AuthNavigation';
+import ProfileNavigation from './ProfileNavigation';
+
 import useAuth from '../contexts/auth-context/useAuth';
+
 import MountainDetailsScreen from '../screens/DetailsScreen';
 import CreateEditMountainScreen from '../screens/CreateEditMountainScreen';
 
@@ -20,12 +24,17 @@ export default function RootNavigator() {
                     />
 
                     <Stack.Screen
+                        name="Profile"
+                        component={ProfileNavigation}
+                    />
+
+                    <Stack.Screen
                         name="Details"
                         component={MountainDetailsScreen}
                     />
 
                     <Stack.Screen
-                        name="AddMountain"
+                        name="EditMountain"
                         component={CreateEditMountainScreen}
                     />
                 </>

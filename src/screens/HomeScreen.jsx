@@ -46,7 +46,7 @@ export default function HomeScreen({ navigation }) {
         >
 
             {/* Header */}
-            <UserHeader navigation={navigation} />
+            <UserHeader navigation={navigation} title={'Explore'}/>
             {/* Explore */}
             <TouchableOpacity
                 style={styles.startCard}

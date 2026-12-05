@@ -80,25 +80,24 @@ export default function MountainCard({
 }
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 20,
-        marginBottom: 18,
-        overflow: 'hidden',
+ card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    overflow: 'hidden',
 
-        borderWidth: 1,
-        borderColor: '#E1E9EE',
+    borderWidth: 1,
+    borderColor: '#E1E9EE',
 
-        shadowColor: '#183B5B',
-        shadowOffset: {
-            width: 0,
-            height: 4,
-        },
-        shadowOpacity: 0.08,
-        shadowRadius: 10,
-
-        elevation: 4,
+    shadowColor: '#183B5B',
+    shadowOffset: {
+        width: 0,
+        height: 4,
     },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+
+    elevation: 4,
+},
 
     imageContainer: {
         width: '100%',
