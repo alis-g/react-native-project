@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     View,
     Text,
@@ -6,28 +6,76 @@ import {
     ScrollView,
     StyleSheet,
     Alert,
+    TouchableOpacity,
 } from 'react-native';
 import { mountainsApi } from '../api';
+import useAuth from '../contexts/auth-context/useAuth';
+import { useFocusEffect } from '@react-navigation/native';
 
-export default function MountainDetailsScreen({route}) {
-    const { mountainId } = route.params
-    const [mountain, setMountain] = useState(null)
-    useEffect(()=>{
-            mountainsApi.getOne(mountainId)
+export default function MountainDetailsScreen({ navigation, route }) {
+    const { mountainId } = route.params;
+    const { user, auth } = useAuth();
+    const [mountain, setMountain] = useState(null);
+
+    useFocusEffect(
+    useCallback(() => {
+        mountainsApi.getOne(mountainId)
             .then(setMountain)
-            .catch((error) => Alert.alert('Error', error.message))
+            .catch((error) =>
+                Alert.alert('Error', error.message)
+            );
+    }, [mountainId])
+);
 
+    const editHandler = () => {
+        navigation.navigate('AddMountain', {
+            isEdit: true,
+            mountainId,
+        });
+    };
 
-    },[mountainId])
+    const deleteHandler = () => {
+        Alert.alert(
+            'Delete mountain',
+            'Are you sure you want to delete this mountain?',
+            [
+                {
+                    text: 'Cancel',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await mountainsApi.remove(
+                                mountainId,
+                                user?.id,
+                                auth?.access_token
+                            );
+
+                            navigation.goBack();
+                        } catch (error) {
+                            Alert.alert(
+                                'Delete failed',
+                                error.message
+                            );
+                        }
+                    },
+                },
+            ]
+        );
+    };
+
     if (!mountain) {
-    return null;
-}
+        return null;
+    }
+
     return (
         <ScrollView
             style={styles.container}
             showsVerticalScrollIndicator={false}
         >
-
             <View style={styles.hero}>
                 <Image
                     source={{
@@ -62,13 +110,11 @@ export default function MountainDetailsScreen({route}) {
             </View>
 
             <View style={styles.content}>
-
                 <Text style={styles.sectionTitle}>
                     Mountain details
                 </Text>
 
                 <View style={styles.statsContainer}>
-
                     <View style={styles.statCard}>
                         <Text style={styles.statLabel}>
                             DIFFICULTY
@@ -85,13 +131,10 @@ export default function MountainDetailsScreen({route}) {
                         </Text>
 
                         <Text style={styles.statValue}>
-                            {mountain.elevation} m
+                            {mountain.altitude} m
                         </Text>
                     </View>
-
                 </View>
-
-                {/* ABOUT */}
 
                 <Text style={styles.aboutTitle}>
                     About
@@ -101,7 +144,27 @@ export default function MountainDetailsScreen({route}) {
                     {mountain.description}
                 </Text>
 
-                {/* COMMENTS */}
+                <View style={styles.actions}>
+                    <TouchableOpacity
+                        style={styles.editButton}
+                        onPress={editHandler}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={styles.editButtonText}>
+                            Edit Mountain
+                        </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={styles.deleteButton}
+                        onPress={deleteHandler}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={styles.deleteButtonText}>
+                            Delete Mountain
+                        </Text>
+                    </TouchableOpacity>
+                </View>
 
                 <View style={styles.commentsHeader}>
                     <Text style={styles.commentsTitle}>
@@ -161,7 +224,6 @@ export default function MountainDetailsScreen({route}) {
                         favorite mountains so far.
                     </Text>
                 </View>
-
             </View>
         </ScrollView>
     );
@@ -172,8 +234,6 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#F2F5F7',
     },
-
-    /* HERO */
 
     hero: {
         height: 330,
@@ -243,8 +303,6 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
     },
 
-    /* CONTENT */
-
     content: {
         padding: 20,
         paddingBottom: 40,
@@ -256,8 +314,6 @@ const styles = StyleSheet.create({
         color: '#26343A',
         marginBottom: 14,
     },
-
-    /* STATS */
 
     statsContainer: {
         flexDirection: 'row',
@@ -295,8 +351,6 @@ const styles = StyleSheet.create({
         color: '#26343A',
     },
 
-    /* ABOUT */
-
     aboutTitle: {
         fontSize: 22,
         fontWeight: '800',
@@ -311,7 +365,40 @@ const styles = StyleSheet.create({
         color: '#71818A',
     },
 
-    /* COMMENTS */
+    actions: {
+        marginTop: 28,
+        gap: 10,
+    },
+
+    editButton: {
+        height: 50,
+        borderRadius: 14,
+        backgroundColor: '#477D91',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    editButtonText: {
+        color: '#FFFFFF',
+        fontSize: 15,
+        fontWeight: '700',
+    },
+
+    deleteButton: {
+        height: 50,
+        borderRadius: 14,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#D85C5C',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    deleteButtonText: {
+        color: '#D85C5C',
+        fontSize: 15,
+        fontWeight: '700',
+    },
 
     commentsHeader: {
         flexDirection: 'row',
