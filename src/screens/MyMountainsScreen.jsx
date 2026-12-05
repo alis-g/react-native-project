@@ -2,104 +2,54 @@ import {
     View,
     Text,
     StyleSheet,
-    TouchableOpacity,
     FlatList,
-    Alert,
 } from 'react-native';
 
-import Ionicons from '@react-native-vector-icons/ionicons';
-
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 
-import { mountainsApi } from '../api';
 import useAuth from '../contexts/auth-context/useAuth';
 
 import ListCard from '../components/ListCard';
 import SwipeableCard from '../components/SwipeableCard';
+import UserHeader from '../components/UserHeader';
 
-export default function MyMountainsScreen({ navigation }) {
+import useMountains from '../hooks/useMountains';
+import useMountainActions from '../hooks/useMountainsActions';
+
+
+export default function MyMountainsScreen({
+    navigation,
+}) {
     const { user } = useAuth();
 
-    const [mountains, setMountains] = useState([]);
-    const [refreshing, setRefreshing] = useState(false);
+    const {
+        mountains,
+        refreshing,
+        refresh,
+        loadMountains,
+        removeMountain,
+    } = useMountains();
 
-    const loadMountains = async () => {
-        try {
-            const data = await mountainsApi.getAll();
-
-            const userMountains = data.filter(
-                mountain => mountain.user_id === user?.id
-            );
-
-            setMountains(userMountains);
-        } catch (error) {
-            console.log('LOAD MOUNTAINS ERROR:', error);
-        }
-    };
+    const {
+        editMountain,
+        deleteMountain,
+    } = useMountainActions();
 
     useFocusEffect(
         useCallback(() => {
             loadMountains();
-        }, [user?.id])
+        }, [loadMountains])
     );
 
-    const handleRefresh = async () => {
-        setRefreshing(true);
+    const userMountains = mountains.filter(
+        mountain =>
+            mountain.user_id === user?.id
+    );
 
-        try {
-            await loadMountains();
-        } finally {
-            setRefreshing(false);
-        }
-    };
-
-    const handleEdit = mountain => {
-        navigation.navigate('EditMountain', {
-            mountainId: mountain.id,
-        });
-    };
-
-    const handleDelete = mountain => {
-        Alert.alert(
-            'Delete mountain',
-            `Are you sure you want to delete "${mountain.name}"?`,
-            [
-                {
-                    text: 'Cancel',
-                    style: 'cancel',
-                },
-                {
-                    text: 'Delete',
-                    style: 'destructive',
-                    onPress: async () => {
-                        try {
-                            await mountainsApi.remove(mountain.id);
-
-                            setMountains(current =>
-                                current.filter(
-                                    item => item.id !== mountain.id
-                                )
-                            );
-                        } catch (error) {
-                            console.log(
-                                'DELETE MOUNTAIN ERROR:',
-                                error
-                            );
-
-                            Alert.alert(
-                                'Error',
-                                'The mountain could not be deleted.'
-                            );
-                        }
-                    },
-                },
-            ]
-        );
-    };
-
-    const elevations = mountains.map(
-        mountain => Number(mountain.elevation) || 0
+    const elevations = userMountains.map(
+        mountain =>
+            Number(mountain.elevation) || 0
     );
 
     const highestMountain = elevations.length
@@ -113,15 +63,31 @@ export default function MyMountainsScreen({ navigation }) {
     const renderMountain = ({ item }) => (
         <SwipeableCard
             isOwner={true}
-            onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item)}
+            onEdit={() =>
+                editMountain(
+                    navigation,
+                    item.id
+                )
+            }
+            onDelete={() =>
+                deleteMountain(
+                    item.id,
+                    () =>
+                        removeMountain(
+                            item.id
+                        )
+                )
+            }
         >
             <ListCard
                 mountain={item}
                 onPress={() =>
-                    navigation.navigate('Details', {
-                        mountainId: item.id,
-                    })
+                    navigation.navigate(
+                        'Details',
+                        {
+                            mountainId: item.id,
+                        }
+                    )
                 }
             />
         </SwipeableCard>
@@ -130,107 +96,138 @@ export default function MyMountainsScreen({ navigation }) {
     return (
         <View style={styles.container}>
             <FlatList
-                data={mountains}
-                keyExtractor={item => String(item.id)}
+                data={userMountains}
+                keyExtractor={item =>
+                    String(item.id)
+                }
                 renderItem={renderMountain}
                 refreshing={refreshing}
-                onRefresh={handleRefresh}
+                onRefresh={refresh}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.content}
+                contentContainerStyle={
+                    styles.content
+                }
                 ListHeaderComponent={
-                    <>
-                        <View style={styles.header}>
-                            <View>
-                                <Text style={styles.title}>
-                                    My Mountains
-                                </Text>
+                    <View>
+                        <UserHeader
+                            navigation={navigation}
+                            title="My Mountains"
+                            subtitle="Your collection"
+                        />
 
-                                <Text style={styles.subtitle}>
-                                    Mountains you have added
-                                </Text>
-                            </View>
-
-                            <TouchableOpacity
-                                style={styles.addButton}
-                                onPress={() =>
-                                    navigation.navigate('AddMountain')
+                        <View style={styles.stats}>
+                            <View
+                                style={
+                                    styles.stat
                                 }
-                                activeOpacity={0.8}
                             >
-                                <Ionicons
-                                    name="add"
-                                    size={27}
-                                    color="#FFFFFF"
-                                />
-                            </TouchableOpacity>
+                                <Text
+                                    style={
+                                        styles.statValue
+                                    }
+                                >
+                                    {
+                                        userMountains.length
+                                    }
+                                </Text>
+
+                                <Text
+                                    style={
+                                        styles.statLabel
+                                    }
+                                >
+                                    Mountains
+                                </Text>
+                            </View>
+
+                            <View
+                                style={
+                                    styles.divider
+                                }
+                            />
+
+                            <View
+                                style={
+                                    styles.stat
+                                }
+                            >
+                                <Text
+                                    style={
+                                        styles.statValue
+                                    }
+                                >
+                                    {highestMountain.toLocaleString()}
+                                </Text>
+
+                                <Text
+                                    style={
+                                        styles.statLabel
+                                    }
+                                >
+                                    Highest (m)
+                                </Text>
+                            </View>
+
+                            <View
+                                style={
+                                    styles.divider
+                                }
+                            />
+
+                            <View
+                                style={
+                                    styles.stat
+                                }
+                            >
+                                <Text
+                                    style={
+                                        styles.statValue
+                                    }
+                                >
+                                    {lowestMountain.toLocaleString()}
+                                </Text>
+
+                                <Text
+                                    style={
+                                        styles.statLabel
+                                    }
+                                >
+                                    Lowest (m)
+                                </Text>
+                            </View>
                         </View>
 
-                        <View style={styles.statsContainer}>
-                            <View style={styles.stat}>
-                                <Text style={styles.statNumber}>
-                                    {mountains.length}
-                                </Text>
-
-                                <Text style={styles.statText}>
-                                    Added
-                                </Text>
-                            </View>
-
-                            <View style={styles.stat}>
-                                <Text style={styles.statNumber}>
-                                    {highestMountain.toLocaleString()} m
-                                </Text>
-
-                                <Text style={styles.statText}>
-                                    Highest
-                                </Text>
-                            </View>
-
-                            <View style={styles.stat}>
-                                <Text style={styles.statNumber}>
-                                    {lowestMountain.toLocaleString()} m
-                                </Text>
-
-                                <Text style={styles.statText}>
-                                    Lowest
-                                </Text>
-                            </View>
-                        </View>
-
-                        <Text style={styles.sectionTitle}>
-                            My Mountains
+                        <Text
+                            style={
+                                styles.sectionTitle
+                            }
+                        >
+                            Your mountains
                         </Text>
-                    </>
+                    </View>
                 }
                 ListEmptyComponent={
-                    <View style={styles.emptyCard}>
-                        <View style={styles.emptyIcon}>
-                            <Ionicons
-                                name="mountain-outline"
-                                size={32}
-                                color="#477D91"
-                            />
-                        </View>
-
-                        <Text style={styles.emptyTitle}>
+                    <View
+                        style={
+                            styles.emptyContainer
+                        }
+                    >
+                        <Text
+                            style={
+                                styles.emptyTitle
+                            }
+                        >
                             No mountains yet
                         </Text>
 
-                        <Text style={styles.emptyText}>
-                            Add your first mountain and it will appear here.
-                        </Text>
-
-                        <TouchableOpacity
-                            style={styles.emptyButton}
-                            onPress={() =>
-                                navigation.navigate('AddMountain')
+                        <Text
+                            style={
+                                styles.emptyText
                             }
-                            activeOpacity={0.8}
                         >
-                            <Text style={styles.emptyButtonText}>
-                                Add Mountain
-                            </Text>
-                        </TouchableOpacity>
+                            Start adding mountains
+                            to build your collection.
+                        </Text>
                     </View>
                 }
             />
@@ -241,97 +238,65 @@ export default function MyMountainsScreen({ navigation }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F2F5F7',
+        backgroundColor: '#F6F9FA',
     },
 
     content: {
-        padding: 20,
-        paddingTop: 25,
-        paddingBottom: 40,
+        paddingHorizontal: 20,
+        paddingTop: 16,
+        paddingBottom: 30,
     },
 
-    header: {
+    stats: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: '#DDE5E8',
+
+        paddingVertical: 18,
+        paddingHorizontal: 10,
+
         flexDirection: 'row',
-        justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 25,
-    },
+        justifyContent: 'space-around',
 
-    title: {
-        fontSize: 30,
-        fontWeight: '800',
-        color: '#26343A',
-    },
-
-    subtitle: {
-        fontSize: 14,
-        color: '#71818A',
-        marginTop: 5,
-    },
-
-    addButton: {
-        width: 48,
-        height: 48,
-        borderRadius: 14,
-        backgroundColor: '#477D91',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-
-    statsContainer: {
-        flexDirection: 'row',
-        gap: 10,
-        marginBottom: 30,
+        marginTop: 10,
+        marginBottom: 24,
     },
 
     stat: {
         flex: 1,
-        height: 92,
-        backgroundColor: '#FFFFFF',
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: '#DDE5E8',
         alignItems: 'center',
-        justifyContent: 'center',
     },
 
-    statNumber: {
-        fontSize: 18,
+    statValue: {
+        fontSize: 20,
         fontWeight: '800',
-        color: '#477D91',
+        color: '#26343A',
     },
 
-    statText: {
+    statLabel: {
+        marginTop: 4,
         fontSize: 11,
         color: '#71818A',
-        marginTop: 5,
-        textAlign: 'center',
+    },
+
+    divider: {
+        width: 1,
+        height: 35,
+        backgroundColor: '#DDE5E8',
     },
 
     sectionTitle: {
-        fontSize: 22,
+        fontSize: 18,
         fontWeight: '800',
         color: '#26343A',
-        marginBottom: 14,
+        marginBottom: 12,
     },
 
-    emptyCard: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: '#DDE5E8',
-        padding: 28,
+    emptyContainer: {
         alignItems: 'center',
-    },
-
-    emptyIcon: {
-        width: 64,
-        height: 64,
-        borderRadius: 20,
-        backgroundColor: '#E6F0F3',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: 15,
+        paddingVertical: 40,
     },
 
     emptyTitle: {
@@ -341,24 +306,9 @@ const styles = StyleSheet.create({
     },
 
     emptyText: {
+        marginTop: 8,
         fontSize: 13,
         color: '#71818A',
         textAlign: 'center',
-        marginTop: 7,
-        lineHeight: 19,
-    },
-
-    emptyButton: {
-        marginTop: 18,
-        backgroundColor: '#477D91',
-        paddingHorizontal: 20,
-        paddingVertical: 11,
-        borderRadius: 12,
-    },
-
-    emptyButtonText: {
-        color: '#FFFFFF',
-        fontSize: 13,
-        fontWeight: '700',
     },
 });

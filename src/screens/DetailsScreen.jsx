@@ -1,30 +1,25 @@
+import { useCallback, useState, } from 'react';
 
-import {
-    useCallback,
-    useState,
-} from 'react';
-
-import {
-    Alert,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View,} from 'react-native';
 
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { mountainsApi, favoritesApi } from '../api';
 import useAuth from '../contexts/auth-context/useAuth';
-import UserHeader from '../components/UserHeader';
+import useMountainActions from '../hooks/useMountainsActions';
+
+
 
 export default function MountainDetailsScreen({ navigation, route }) {
     const { mountainId } = route.params;
 
-    const { user, auth } = useAuth();
+    const { user } = useAuth();
+
+    const {
+        editMountain,
+        deleteMountain,
+    } = useMountainActions();
 
     const [mountain, setMountain] = useState(null);
     const [isFavorite, setIsFavorite] = useState(false);
@@ -58,105 +53,60 @@ export default function MountainDetailsScreen({ navigation, route }) {
         }, [mountainId, user?.id])
     );
 
-const favoriteHandler = async () => {
-    if (!user?.id) {
-        Alert.alert(
-            'Authentication error',
-            'You need to be logged in.'
-        );
-        return;
-    }
-
-    try {
-        console.log('Favorite:', {
-            userId: user.id,
-            mountainId,
-            isFavorite,
-        });
-
-        if (isFavorite) {
-            const result = await favoritesApi.remove(
-                user.id,
-                mountainId
+    const favoriteHandler = async () => {
+        if (!user?.id) {
+            Alert.alert(
+                'Authentication error',
+                'You need to be logged in.'
             );
-
-            console.log('Removed favorite:', result);
-            setIsFavorite(false);
-        } else {
-            const result = await favoritesApi.add(
-                user.id,
-                mountainId
-            );
-
-            console.log('Added favorite:', result);
-            setIsFavorite(true);
+            return;
         }
-    } catch (error) {
-        console.log(
-            'FAVORITE ERROR:',
-            error?.response?.data || error?.response || error
-        );
 
-        Alert.alert(
-            'Error',
-            error?.response?.data?.message ||
-            error?.message ||
-            'Unable to update favorites.'
-        );
-    }
-};
-    const editHandler = () => {
-        navigation.navigate('EditMountain', {
-            isEdit: true,
-            mountainId,
-        });
-    };
+        try {
+            if (isFavorite) {
+                await favoritesApi.remove(
+                    user.id,
+                    mountainId
+                );
 
-    const deleteHandler = () => {
-        Alert.alert(
-            'Delete mountain',
-            'Are you sure you want to delete this mountain?',
-            [
-                {
-                    text: 'Cancel',
-                    style: 'cancel',
-                },
-                {
-                    text: 'Delete',
-                    style: 'destructive',
-                    onPress: async () => {
-                        try {
-                            await mountainsApi.remove(
-                                mountainId,
-                                user?.id,
-                                auth?.access_token
-                            );
+                setIsFavorite(false);
+            } else {
+                await favoritesApi.add(
+                    user.id,
+                    mountainId
+                );
 
-                            navigation.goBack();
-                        } catch (error) {
-                            Alert.alert(
-                                'Delete failed',
-                                error.message
-                            );
-                        }
-                    },
-                },
-            ]
-        );
+                setIsFavorite(true);
+            }
+        } catch (error) {
+            console.log(
+                'FAVORITE ERROR:',
+                error?.response?.data ||
+                error?.response ||
+                error
+            );
+
+            Alert.alert(
+                'Error',
+                error?.response?.data?.message ||
+                error?.message ||
+                'Unable to update favorites.'
+            );
+        }
     };
 
     if (!mountain) {
         return null;
     }
 
-    const isOwner = user?.id === mountain.user_id;
+    const isOwner =
+        user?.id === mountain.user_id;
 
     return (
         <ScrollView
             style={styles.container}
             showsVerticalScrollIndicator={false}
         >
-      
             <View style={styles.hero}>
                 <Image
                     source={{
@@ -241,7 +191,12 @@ const favoriteHandler = async () => {
                     <View style={styles.actions}>
                         <TouchableOpacity
                             style={styles.editButton}
-                            onPress={editHandler}
+                            onPress={() =>
+                                editMountain(
+                                    navigation,
+                                    mountainId
+                                )
+                            }
                             activeOpacity={0.8}
                         >
                             <Text style={styles.editButtonText}>
@@ -251,7 +206,12 @@ const favoriteHandler = async () => {
 
                         <TouchableOpacity
                             style={styles.deleteButton}
-                            onPress={deleteHandler}
+                            onPress={() =>
+                                deleteMountain(
+                                    mountainId,
+                                    () => navigation.goBack()
+                                )
+                            }
                             activeOpacity={0.8}
                         >
                             <Text style={styles.deleteButtonText}>
@@ -323,6 +283,7 @@ const favoriteHandler = async () => {
         </ScrollView>
     );
 }
+
 
 const styles = StyleSheet.create({
     container: {

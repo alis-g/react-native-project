@@ -248,18 +248,26 @@ export default function CreateEditMountainScreen({ navigation, route }) {
         );
       }
 
-      Alert.alert(
-        isEdit ? 'Mountain updated' : 'Mountain created',
-        isEdit
-          ? 'The mountain was updated successfully.'
-          : 'The mountain was created successfully.',
-        [
-          {
+     Alert.alert(
+    isEdit ? 'Mountain updated' : 'Mountain created',
+    isEdit
+        ? 'The mountain was updated successfully.'
+        : 'The mountain was created successfully.',
+    [
+        {
             text: 'OK',
-            onPress: () => navigation.navigate('MyMountains'),
-          },
-        ]
-      );
+            onPress: () => {
+                if (isEdit) {
+                    navigation.navigate('Details', {
+                        mountainId,
+                    });
+                } else {
+                    navigation.navigate('AllMountains');
+                }
+            },
+        },
+    ]
+);
     } catch (error) {
       console.error(
         'Failed to save mountain:',
@@ -428,13 +436,13 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
 
-  form: {
+form: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    padding: 18,
+    padding: 22,
     borderWidth: 1,
     borderColor: '#DDE5E8',
-  },
+},
 
   label: {
     fontSize: 13,

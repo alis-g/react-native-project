@@ -86,7 +86,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#DDE5E8',
         padding: 15,
-        marginBottom: 12,
         flexDirection: 'row',
         alignItems: 'center',
     },

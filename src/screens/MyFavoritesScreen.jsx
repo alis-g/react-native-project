@@ -7,33 +7,47 @@ import { useEffect, useState } from 'react';
 
 import UserHeader from '../components/UserHeader';
 import ListCard from '../components/ListCard';
-import { favoritesApi, mountainsApi } from '../api';
+import SwipeableCard from '../components/SwipeableCard';
+
+import { mountainsApi } from '../api';
+import useFavorites from '../hooks/useFavorites';
 
 export default function MyFavoritesScreen({ navigation }) {
+    const {
+        favoriteIds,
+        toggleFavorite,
+    } = useFavorites();
+
     const [favorites, setFavorites] = useState([]);
 
     useEffect(() => {
-        const loadFavorites = async () => {
-            try {
-                const favoriteRows = await favoritesApi.getAll();
+        const loadFavoriteMountains = async () => {
+            if (!favoriteIds.length) {
+                setFavorites([]);
+                return;
+            }
 
+            try {
                 const mountains = await Promise.all(
-                    favoriteRows.map(fav =>
-                        mountainsApi.getOne(fav.mountain_id)
+                    favoriteIds.map(mountainId =>
+                        mountainsApi.getOne(mountainId)
                     )
                 );
 
-                setFavorites(mountains);
+                setFavorites(
+                    mountains.filter(Boolean)
+                );
             } catch (error) {
                 console.log(
-                    'FAVORITES ERROR:',
-                    error?.response?.data || error?.message
+                    'FAVORITE MOUNTAINS ERROR:',
+                    error?.response?.data ||
+                    error?.message
                 );
             }
         };
 
-        loadFavorites();
-    }, []);
+        loadFavoriteMountains();
+    }, [favoriteIds]);
 
     return (
         <ScrollView
@@ -47,15 +61,26 @@ export default function MyFavoritesScreen({ navigation }) {
             />
 
             {favorites.map(mountain => (
-                <ListCard
+                <SwipeableCard
                     key={mountain.id}
-                    mountain={mountain}
-                    onPress={() =>
-                        navigation.navigate('Details', {
-                            mountainId: mountain.id,
-                        })
+                    isOwner={false}
+                    isFavorite={true}
+                    onFavorite={() =>
+                        toggleFavorite(mountain.id)
                     }
-                />
+                >
+                    <ListCard
+                        mountain={mountain}
+                        onPress={() =>
+                            navigation.navigate(
+                                'Details',
+                                {
+                                    mountainId: mountain.id,
+                                }
+                            )
+                        }
+                    />
+                </SwipeableCard>
             ))}
         </ScrollView>
     );

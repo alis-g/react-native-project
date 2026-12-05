@@ -1,25 +1,33 @@
+import {
+    View,
+    Text,
+    StyleSheet,
+    ScrollView,
+    TouchableOpacity,
+} from 'react-native';
 
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, } from 'react-native';
 import { useEffect, useState } from 'react';
-import { mountainsApi } from '../api';
 import * as Location from 'expo-location';
+
 import MapComponent from '../components/MapComponent';
 import UserHeader from '../components/UserHeader';
-import useAuth from '../contexts/auth-context/useAuth';
 import MountainCard from '../components/MountainCard';
+import SwipeableCard from '../components/SwipeableCard';
 
+import useMountains from '../hooks/useMountains';
+import useFavorites from '../hooks/useFavorites';
 
 export default function HomeScreen({ navigation }) {
-    const [mountains, setMountains] = useState([]);
-    const [location, setLocation] = useState(null);
+    const {
+        mountains,
+    } = useMountains();
 
-    useEffect(() => {
-        mountainsApi.getAll()
-            .then(setMountains)
-            .catch((error) =>
-                Alert.alert('Error', error.message)
-            );
-    }, []);
+    const {
+        favoriteIds,
+        toggleFavorite,
+    } = useFavorites();
+
+    const [location, setLocation] = useState(null);
 
     useEffect(() => {
         async function getLocation() {
@@ -38,19 +46,22 @@ export default function HomeScreen({ navigation }) {
 
         getLocation();
     }, []);
-    const { logout } = useAuth()
+
     return (
         <ScrollView
             style={styles.container}
             showsVerticalScrollIndicator={false}
         >
+            <UserHeader
+                navigation={navigation}
+                title="Explore"
+            />
 
-            {/* Header */}
-            <UserHeader navigation={navigation} title={'Explore'}/>
-            {/* Explore */}
             <TouchableOpacity
                 style={styles.startCard}
-                onPress={() => navigation.navigate("AddMountain")}
+                onPress={() =>
+                    navigation.navigate('AddMountain')
+                }
             >
                 <View style={styles.startContent}>
                     <Text style={styles.startTitle}>
@@ -63,11 +74,12 @@ export default function HomeScreen({ navigation }) {
                 </View>
 
                 <View style={styles.arrowContainer}>
-                    <Text style={styles.arrow}>→</Text>
+                    <Text style={styles.arrow}>
+                        →
+                    </Text>
                 </View>
             </TouchableOpacity>
 
-            {/* Nearby */}
             <View style={styles.sectionHeader}>
                 <View>
                     <Text style={styles.sectionTitle}>
@@ -83,16 +95,22 @@ export default function HomeScreen({ navigation }) {
                     📍 Near you
                 </Text>
             </View>
-            <MapComponent mountains={mountains} />
 
-            {/* Recommended */}
+            <MapComponent
+                mountains={mountains}
+            />
+
             <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>
                     Recommended
                 </Text>
 
                 <TouchableOpacity
-                   onPress={() => navigation.navigate('All Mountains')}
+                    onPress={() =>
+                        navigation.navigate(
+                            'AllMountains'
+                        )
+                    }
                 >
                     <Text style={styles.seeAll}>
                         See all
@@ -100,16 +118,33 @@ export default function HomeScreen({ navigation }) {
                 </TouchableOpacity>
             </View>
 
-            {/* Routes */}
-            {mountains.slice(0, 3).map((mountain) => (
-                <MountainCard
-                    key={mountain.id}
-                    {...mountain}
-                />
-            ))}
+            {mountains
+                .slice(0, 3)
+                .map(mountain => {
+                    const isFavorite =
+                        favoriteIds.includes(
+                            mountain.id
+                        );
+
+                    return (
+                        <SwipeableCard
+                            key={mountain.id}
+                            isOwner={false}
+                            isFavorite={isFavorite}
+                            onFavorite={() =>
+                                toggleFavorite(
+                                    mountain.id
+                                )
+                            }
+                        >
+                            <MountainCard
+                                {...mountain}
+                            />
+                        </SwipeableCard>
+                    );
+                })}
 
             <View style={styles.bottomSpace} />
-
         </ScrollView>
     );
 }
@@ -120,8 +155,6 @@ const styles = StyleSheet.create({
         backgroundColor: '#F2F5F7',
         paddingHorizontal: 20,
     },
-
-    /* Explore card */
 
     startCard: {
         backgroundColor: '#477D91',
@@ -165,8 +198,6 @@ const styles = StyleSheet.create({
         fontSize: 25,
     },
 
-    /* Sections */
-
     sectionHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -198,6 +229,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
 
-
-
+    bottomSpace: {
+        height: 30,
+    },
 });

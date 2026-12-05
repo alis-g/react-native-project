@@ -2,14 +2,9 @@ import {
     View,
     Text,
     TextInput,
-    TouchableOpacity,
     StyleSheet,
 } from 'react-native';
 
-import { useCallback, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-
-import { mountainsApi } from '../api';
 import useAuth from '../contexts/auth-context/useAuth';
 
 import MountainCard from '../components/MountainCard';
@@ -17,99 +12,52 @@ import RefreshableScrollView from '../components/RefreashbleScrollView';
 import SwipeableCard from '../components/SwipeableCard';
 import UserHeader from '../components/UserHeader';
 
+import useMountains from '../hooks/useMountains';
+
+import useFavorites from '../hooks/useFavorites';
+import useMountainActions from '../hooks/useMountainsActions';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
+
 export default function AllMountainsScreen({ navigation }) {
     const { user } = useAuth();
 
-    const [mountains, setMountains] = useState([]);
-    const [favoriteIds, setFavoriteIds] = useState([]);
+    const {
+    mountains,
+    refresh,
+    loadMountains,
+    removeMountain,
+} = useMountains();
+
+    const {
+        editMountain,
+        deleteMountain,
+    } = useMountainActions();
 
     useFocusEffect(
-        useCallback(() => {
-            mountainsApi
-                .getAll()
-                .then(setMountains)
-                .catch(error =>
-                    console.log(
-                        'LOAD MOUNTAINS ERROR:',
-                        error
-                    )
-                );
-        }, [])
-    );
+    useCallback(() => {
+        loadMountains();
+    }, [loadMountains])
+);
 
-    const refreshMountains = async () => {
-        try {
-            const data =
-                await mountainsApi.getAll();
-
-            setMountains(data);
-        } catch (error) {
-            console.log(
-                'REFRESH MOUNTAINS ERROR:',
-                error
-            );
-        }
-    };
-
-    const handleEdit = mountain => {
-        navigation.navigate('EditMountain', {
-            mountainId: mountain.id,
-        });
-    };
-
-    const handleDelete = async mountainId => {
-        try {
-            await mountainsApi.remove(
-                mountainId
-            );
-
-            setMountains(current =>
-                current.filter(
-                    mountain =>
-                        mountain.id !== mountainId
-                )
-            );
-        } catch (error) {
-            console.log(
-                'DELETE MOUNTAIN ERROR:',
-                error
-            );
-        }
-    };
-
-    const handleFavorite = mountainId => {
-        setFavoriteIds(current => {
-            if (
-                current.includes(mountainId)
-            ) {
-                return current.filter(
-                    id => id !== mountainId
-                );
-            }
-
-            return [
-                ...current,
-                mountainId,
-            ];
-        });
-    };
+    const {
+        favoriteIds,
+        toggleFavorite,
+    } = useFavorites();
 
     return (
         <RefreshableScrollView
             style={styles.container}
-            contentContainerStyle={
-                styles.content
-            }
+            contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
-            onRefresh={refreshMountains}
+            onRefresh={refresh}
         >
-             <UserHeader navigation={navigation} title={'Mountains'}/>
+            <UserHeader
+                navigation={navigation}
+                title="Mountains"
+            />
 
-            <View
-                style={
-                    styles.searchContainer
-                }
-            >
+            <View style={styles.searchContainer}>
                 <Text style={styles.searchIcon}>
                     ⌕
                 </Text>
@@ -121,26 +69,19 @@ export default function AllMountainsScreen({ navigation }) {
                 />
             </View>
 
-            <View
-                style={styles.resultsHeader}
-            >
-                <Text
-                    style={styles.resultsTitle}
-                >
+            <View style={styles.resultsHeader}>
+                <Text style={styles.resultsTitle}>
                     All mountains
                 </Text>
 
-                <Text
-                    style={styles.resultsCount}
-                >
+                <Text style={styles.resultsCount}>
                     {mountains.length}
                 </Text>
             </View>
 
             {mountains.map(mountain => {
                 const isOwner =
-                    mountain.user_id ===
-                    user?.id;
+                    mountain.user_id === user?.id;
 
                 const isFavorite =
                     favoriteIds.includes(
@@ -153,17 +94,22 @@ export default function AllMountainsScreen({ navigation }) {
                         isOwner={isOwner}
                         isFavorite={isFavorite}
                         onEdit={() =>
-                            handleEdit(
-                                mountain
-                            )
-                        }
-                        onDelete={() =>
-                            handleDelete(
+                            editMountain(
+                                navigation,
                                 mountain.id
                             )
                         }
+                        onDelete={() =>
+                            deleteMountain(
+                                mountain.id,
+                                () =>
+                                    removeMountain(
+                                        mountain.id
+                                    )
+                            )
+                        }
                         onFavorite={() =>
-                            handleFavorite(
+                            toggleFavorite(
                                 mountain.id
                             )
                         }
