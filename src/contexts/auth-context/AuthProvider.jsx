@@ -29,24 +29,29 @@ export default function AuthProvider({ children }) {
         }
     };
 
-    const login = async (email, password) => {
-        try {
-            const result = await authApi.login(
-                email,
-                password
-            );
+const login = async (email, password) => {
+    try {
+        const result = await authApi.login(
+            email,
+            password
+        );
 
-            setAuth(result);
-            return result;
-        } catch (error) {
-            Alert.alert(
-                'Login failed',
-                getErrorMessage(error)
-            );
+        console.log('LOGIN RESULT:', result);
+        console.log('ACCESS TOKEN:', result?.access_token);
+        console.log('USER ID:', result?.user?.id);
 
-            throw error;
-        }
-    };
+        setAuth(result);
+
+        return result;
+    } catch (error) {
+        Alert.alert(
+            'Login failed',
+            getErrorMessage(error)
+        );
+
+        throw error;
+    }
+};
 
 const logout = async () => {
     try {

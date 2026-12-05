@@ -72,14 +72,21 @@ export async function update(mountainId, mountain, userId, accessToken) {
 
     return result.data;
 }
+export async function remove(mountainId, accessToken) {
+    console.log('DELETE TOKEN:', accessToken);
 
-export async function remove(mountainId) {
-    const result = await api.delete('/mountains',{
-        params: {id: `eq.${mountainId}`}
-    })
-    return result.data
+    const result = await api.delete('/mountains', {
+        params: {
+            id: `eq.${mountainId}`,
+        },
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Prefer: 'return=representation',
+        },
+    });
+
+    return result.data;
 }
-
 export const saveImage = async (file, fileName, userId, accessToken) => {
     const bytes = await file.arrayBuffer();
 
