@@ -16,6 +16,7 @@ import PhotoPicker from '../components/PhotoPicker';
 import MapComponent from '../components/MapComponent';
 import FormInput from '../components/FormInput';
 import useAuth from '../contexts/auth-context/useAuth';
+import UserHeader from '../components/UserHeader';
 
 export default function CreateEditMountainScreen({ navigation, route }) {
   const isEdit = !!route?.params?.isEdit;
@@ -281,20 +282,11 @@ export default function CreateEditMountainScreen({ navigation, route }) {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.title}>
-        {isEdit ? 'Edit Mountain' : 'Add Mountain'}
-      </Text>
-
-      <Text style={styles.subtitle}>
-        {isEdit
-          ? 'Update the mountain information and keep the details accurate.'
-          : 'Share a beautiful mountain and help others discover new places.'}
-      </Text>
+       <UserHeader navigation={navigation} 
+       title={isEdit ? 'Edit Mountain' : 'Add Mountain'}
+     />
 
       <View style={styles.form}>
-        <Text style={styles.label}>
-          Mountain Photo
-        </Text>
 
         <PhotoPicker
           uri={image}
@@ -320,13 +312,6 @@ export default function CreateEditMountainScreen({ navigation, route }) {
           }
         />
 
-        <Text style={styles.sectionTitle}>
-          Location
-        </Text>
-
-        <Text style={styles.sectionSubtitle}>
-          Search for a place or choose a location on the map.
-        </Text>
 
         <FormInput
           label="Location"
@@ -443,21 +428,6 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
 
-  title: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: '#26343A',
-    marginTop: 10,
-  },
-
-  subtitle: {
-    fontSize: 14,
-    color: '#71818A',
-    marginTop: 6,
-    marginBottom: 25,
-    lineHeight: 20,
-  },
-
   form: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
@@ -472,21 +442,6 @@ const styles = StyleSheet.create({
     color: '#35434A',
     marginBottom: 8,
     marginTop: 15,
-  },
-
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#26343A',
-    marginTop: 25,
-    marginBottom: 5,
-  },
-
-  sectionSubtitle: {
-    fontSize: 12,
-    color: '#71818A',
-    marginBottom: 10,
-    lineHeight: 18,
   },
 
   currentLocationButton: {
@@ -509,7 +464,6 @@ const styles = StyleSheet.create({
   },
 
   mapWrapper: {
-    marginTop: 0,
     position: 'relative',
   },
 

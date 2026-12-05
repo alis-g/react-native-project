@@ -1,34 +1,112 @@
-import { useCallback, useState } from 'react';
+
 import {
-    View,
-    Text,
+    useCallback,
+    useState,
+} from 'react';
+
+import {
+    Alert,
     Image,
     ScrollView,
     StyleSheet,
-    Alert,
+    Text,
     TouchableOpacity,
+    View,
 } from 'react-native';
+
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useFocusEffect } from '@react-navigation/native';
-import { mountainsApi } from '../api';
+
+import { mountainsApi, favoritesApi } from '../api';
 import useAuth from '../contexts/auth-context/useAuth';
+import UserHeader from '../components/UserHeader';
 
 export default function MountainDetailsScreen({ navigation, route }) {
     const { mountainId } = route.params;
+
     const { user, auth } = useAuth();
+
     const [mountain, setMountain] = useState(null);
+    const [isFavorite, setIsFavorite] = useState(false);
 
     useFocusEffect(
         useCallback(() => {
-            mountainsApi.getOne(mountainId)
-                .then(setMountain)
-                .catch((error) =>
-                    Alert.alert('Error', error.message)
-                );
-        }, [mountainId])
+            const loadMountain = async () => {
+                try {
+                    const data = await mountainsApi.getOne(mountainId);
+
+                    setMountain(data);
+
+                    if (user?.id) {
+                        const favorite =
+                            await favoritesApi.isFavorite(
+                                user.id,
+                                mountainId
+                            );
+
+                        setIsFavorite(favorite);
+                    }
+                } catch (error) {
+                    Alert.alert(
+                        'Error',
+                        error.message
+                    );
+                }
+            };
+
+            loadMountain();
+        }, [mountainId, user?.id])
     );
 
+const favoriteHandler = async () => {
+    if (!user?.id) {
+        Alert.alert(
+            'Authentication error',
+            'You need to be logged in.'
+        );
+        return;
+    }
+
+    try {
+        console.log('Favorite:', {
+            userId: user.id,
+            mountainId,
+            isFavorite,
+        });
+
+        if (isFavorite) {
+            const result = await favoritesApi.remove(
+                user.id,
+                mountainId
+            );
+
+            console.log('Removed favorite:', result);
+            setIsFavorite(false);
+        } else {
+            const result = await favoritesApi.add(
+                user.id,
+                mountainId
+            );
+
+            console.log('Added favorite:', result);
+            setIsFavorite(true);
+        }
+    } catch (error) {
+        console.log(
+            'FAVORITE ERROR:',
+            error?.response?.data || error?.response || error
+        );
+
+        Alert.alert(
+            'Error',
+            error?.response?.data?.message ||
+            error?.message ||
+            'Unable to update favorites.'
+        );
+    }
+};
     const editHandler = () => {
-        navigation.navigate('AddMountain', {
+        navigation.navigate('EditMountain', {
             isEdit: true,
             mountainId,
         });
@@ -78,6 +156,7 @@ export default function MountainDetailsScreen({ navigation, route }) {
             style={styles.container}
             showsVerticalScrollIndicator={false}
         >
+      
             <View style={styles.hero}>
                 <Image
                     source={{
@@ -88,10 +167,20 @@ export default function MountainDetailsScreen({ navigation, route }) {
 
                 <View style={styles.overlay} />
 
-                <TouchableOpacity style={styles.favoriteButton}>
-                    <Text style={styles.favoriteIcon}>
-                        ♡
-                    </Text>
+                <TouchableOpacity
+                    style={styles.favoriteButton}
+                    onPress={favoriteHandler}
+                    activeOpacity={0.8}
+                >
+                    <Ionicons
+                        name={
+                            isFavorite
+                                ? 'heart'
+                                : 'heart-outline'
+                        }
+                        size={25}
+                        color="#477D91"
+                    />
                 </TouchableOpacity>
 
                 <View style={styles.heroContent}>
@@ -100,9 +189,11 @@ export default function MountainDetailsScreen({ navigation, route }) {
                     </Text>
 
                     <View style={styles.locationRow}>
-                        <Text style={styles.locationIcon}>
-                            ●
-                        </Text>
+                        <Ionicons
+                            name="location-outline"
+                            size={15}
+                            color="#FFFFFF"
+                        />
 
                         <Text style={styles.location}>
                             {mountain.location}
@@ -133,7 +224,7 @@ export default function MountainDetailsScreen({ navigation, route }) {
                         </Text>
 
                         <Text style={styles.statValue}>
-                            {mountain.altitude} m
+                            {mountain.elevation} m
                         </Text>
                     </View>
                 </View>
@@ -250,11 +341,7 @@ const styles = StyleSheet.create({
     },
 
     overlay: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
+        ...StyleSheet.absoluteFillObject,
         backgroundColor: 'rgba(24, 52, 62, 0.38)',
     },
 
@@ -265,15 +352,9 @@ const styles = StyleSheet.create({
         width: 46,
         height: 46,
         borderRadius: 23,
-        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        backgroundColor: '#FFFFFF',
         alignItems: 'center',
         justifyContent: 'center',
-    },
-
-    favoriteIcon: {
-        fontSize: 28,
-        lineHeight: 31,
-        color: '#477D91',
     },
 
     heroContent: {
@@ -293,15 +374,11 @@ const styles = StyleSheet.create({
     locationRow: {
         flexDirection: 'row',
         alignItems: 'center',
-    },
-
-    locationIcon: {
-        fontSize: 8,
-        color: '#FFFFFF',
-        marginRight: 7,
+        gap: 5,
     },
 
     location: {
+        flex: 1,
         fontSize: 14,
         fontWeight: '500',
         color: '#FFFFFF',
@@ -326,7 +403,7 @@ const styles = StyleSheet.create({
 
     statCard: {
         flex: 1,
-        height: 105,
+        minHeight: 105,
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
         borderWidth: 1,

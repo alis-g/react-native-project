@@ -15,6 +15,7 @@ import useAuth from '../contexts/auth-context/useAuth';
 import MountainCard from '../components/MountainCard';
 import RefreshableScrollView from '../components/RefreashbleScrollView';
 import SwipeableCard from '../components/SwipeableCard';
+import UserHeader from '../components/UserHeader';
 
 export default function AllMountainsScreen({ navigation }) {
     const { user } = useAuth();
@@ -102,25 +103,7 @@ export default function AllMountainsScreen({ navigation }) {
             showsVerticalScrollIndicator={false}
             onRefresh={refreshMountains}
         >
-            <View style={styles.header}>
-                <View>
-                    <Text style={styles.title}>
-                        Mountains
-                    </Text>
-
-                    <Text style={styles.subtitle}>
-                        Explore the mountains of Bulgaria
-                    </Text>
-                </View>
-
-                <TouchableOpacity
-                    style={styles.filterButton}
-                >
-                    <Text style={styles.filterIcon}>
-                        ☷
-                    </Text>
-                </TouchableOpacity>
-            </View>
+             <UserHeader navigation={navigation} title={'Mountains'}/>
 
             <View
                 style={
