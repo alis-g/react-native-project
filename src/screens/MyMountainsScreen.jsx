@@ -4,17 +4,22 @@ import {
     StyleSheet,
     TouchableOpacity,
     FlatList,
-    Image,
 } from 'react-native';
+
 import Ionicons from '@react-native-vector-icons/ionicons';
+
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { mountainsApi } from '../api';
+
+import { favoritesApi, mountainsApi } from '../api';
 import useAuth from '../contexts/auth-context/useAuth';
+
 import ListCard from '../components/ListCard';
+import SwipeableCard from '../components/SwipeableCard';
 
 export default function MyMountainsScreen({ navigation }) {
     const { user } = useAuth();
+
     const [mountains, setMountains] = useState([]);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -48,6 +53,30 @@ export default function MyMountainsScreen({ navigation }) {
         }
     };
 
+    const handleEdit = mountain => {
+        navigation.navigate('EditMountain', {
+            mountainId: mountain.id,
+        });
+    };
+
+    const handleDelete = async mountainId => {
+        try {
+            await mountainsApi.delete(mountainId);
+
+            setMountains(current =>
+                current.filter(
+                    mountain => mountain.id !== mountainId
+                )
+            );
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const handleFavorite = mountainId => {
+        
+    };
+
     const elevations = mountains.map(
         mountain => Number(mountain.elevation) || 0
     );
@@ -60,16 +89,22 @@ export default function MyMountainsScreen({ navigation }) {
         ? Math.min(...elevations)
         : 0;
 
-   const renderMountain = ({ item }) => (
-    <ListCard
-        mountain={item}
-        onPress={() =>
-            navigation.navigate('MountainDetails', {
-                mountainId: item.id,
-            })
-        }
-    />
-);
+    const renderMountain = ({ item }) => (
+        <SwipeableCard
+            onEdit={() => handleEdit(item)}
+            onDelete={() => handleDelete(item.id)}
+            onFavorite={() => handleFavorite(item.id)}
+        >
+            <ListCard
+                mountain={item}
+                onPress={() =>
+                    navigation.navigate('MountainDetails', {
+                        mountainId: item.id,
+                    })
+                }
+            />
+        </SwipeableCard>
+    );
 
     return (
         <View style={styles.container}>
@@ -257,61 +292,6 @@ const styles = StyleSheet.create({
         fontWeight: '800',
         color: '#26343A',
         marginBottom: 14,
-    },
-
-    mountainCard: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: '#DDE5E8',
-        padding: 15,
-        marginBottom: 12,
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-
-    mountainImage: {
-        width: 52,
-        height: 52,
-        borderRadius: 15,
-        marginRight: 13,
-    },
-
-    iconContainer: {
-        width: 52,
-        height: 52,
-        borderRadius: 15,
-        backgroundColor: '#E6F0F3',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 13,
-    },
-
-    mountainInfo: {
-        flex: 1,
-    },
-
-    mountainTitle: {
-        fontSize: 16,
-        fontWeight: '800',
-        color: '#26343A',
-    },
-
-    mountainLocation: {
-        color: '#71818A',
-        fontSize: 12,
-        marginTop: 4,
-    },
-
-    details: {
-        flexDirection: 'row',
-        marginTop: 8,
-        gap: 14,
-    },
-
-    detail: {
-        color: '#59666C',
-        fontSize: 12,
     },
 
     emptyCard: {

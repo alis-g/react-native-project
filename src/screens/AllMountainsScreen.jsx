@@ -6,27 +6,57 @@ import {
   StyleSheet,
 } from 'react-native';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+
 import { mountainsApi } from '../api';
 import MountainCard from '../components/MountainCard';
+
 import RefreshableScrollView from '../components/RefreashbleScrollView';
-import { useFocusEffect } from '@react-navigation/native';
+import SwipeableCard from '../components/SwipeableCard';
+
 
 export default function AllMountainsScreen({ navigation }) {
   const [mountains, setMountains] = useState([]);
 
   useFocusEffect(
-  useCallback(() => {
-    mountainsApi
-      .getAll()
-      .then(setMountains)
-      .catch((error) => console.log(error));
-  }, [])
-);
+    useCallback(() => {
+      mountainsApi
+        .getAll()
+        .then(setMountains)
+        .catch((error) => console.log(error));
+    }, [])
+  );
 
   const refreshMountains = async () => {
     const data = await mountainsApi.getAll();
     setMountains(data);
+  };
+
+  const handleEdit = (mountain) => {
+    navigation.navigate('EditMountain', {
+      mountainId: mountain.id,
+    });
+  };
+
+  const handleDelete = async (mountainId) => {
+    try {
+      await mountainsApi.delete(mountainId);
+
+      setMountains((currentMountains) =>
+        currentMountains.filter(
+          (mountain) => mountain.id !== mountainId
+        )
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleFavorite = async (mountainId) => {
+    console.log('Favorite:', mountainId);
+
+    // Тук после ще сложим Supabase favorites логиката.
   };
 
   return (
@@ -77,10 +107,16 @@ export default function AllMountainsScreen({ navigation }) {
       </View>
 
       {mountains.map((mountain) => (
-        <MountainCard
+        <SwipeableCard
           key={mountain.id}
-          {...mountain}
-        />
+          onEdit={() => handleEdit(mountain)}
+          onDelete={() => handleDelete(mountain.id)}
+          onFavorite={() => handleFavorite(mountain.id)}
+        >
+          <MountainCard
+            {...mountain}
+          />
+        </SwipeableCard>
       ))}
     </RefreshableScrollView>
   );
