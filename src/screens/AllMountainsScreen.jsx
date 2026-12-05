@@ -3,45 +3,61 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ScrollView,
   StyleSheet,
 } from 'react-native';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { mountainsApi } from '../api';
 import MountainCard from '../components/MountainCard';
+import RefreshableScrollView from '../components/RefreashbleScrollView';
+import { useFocusEffect } from '@react-navigation/native';
 
-export default function AllMountainsScreen({navigation}) {
+export default function AllMountainsScreen({ navigation }) {
   const [mountains, setMountains] = useState([]);
 
-  useEffect(() => {
+  useFocusEffect(
+  useCallback(() => {
     mountainsApi
       .getAll()
       .then(setMountains)
       .catch((error) => console.log(error));
-  }, []);
+  }, [])
+);
+
+  const refreshMountains = async () => {
+    const data = await mountainsApi.getAll();
+    setMountains(data);
+  };
 
   return (
-    <ScrollView
+    <RefreshableScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
+      onRefresh={refreshMountains}
     >
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Mountains</Text>
+          <Text style={styles.title}>
+            Mountains
+          </Text>
+
           <Text style={styles.subtitle}>
             Explore the mountains of Bulgaria
           </Text>
         </View>
 
         <TouchableOpacity style={styles.filterButton}>
-          <Text style={styles.filterIcon}>☷</Text>
+          <Text style={styles.filterIcon}>
+            ☷
+          </Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.searchContainer}>
-        <Text style={styles.searchIcon}>⌕</Text>
+        <Text style={styles.searchIcon}>
+          ⌕
+        </Text>
 
         <TextInput
           style={styles.searchInput}
@@ -51,7 +67,9 @@ export default function AllMountainsScreen({navigation}) {
       </View>
 
       <View style={styles.resultsHeader}>
-        <Text style={styles.resultsTitle}>All mountains</Text>
+        <Text style={styles.resultsTitle}>
+          All mountains
+        </Text>
 
         <Text style={styles.resultsCount}>
           {mountains.length}
@@ -64,7 +82,7 @@ export default function AllMountainsScreen({navigation}) {
           {...mountain}
         />
       ))}
-    </ScrollView>
+    </RefreshableScrollView>
   );
 }
 

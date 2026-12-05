@@ -26,4 +26,6 @@ export const storage = axios.create({
     baseURL: `${baseURL}/storage/v1/object`
 })
 
+
+
 export default api

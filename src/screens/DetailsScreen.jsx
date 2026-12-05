@@ -88,11 +88,11 @@ export default function MountainDetailsScreen({ navigation, route }) {
 
                 <View style={styles.overlay} />
 
-                <View style={styles.favoriteButton}>
+                <TouchableOpacity style={styles.favoriteButton}>
                     <Text style={styles.favoriteIcon}>
                         ♡
                     </Text>
-                </View>
+                </TouchableOpacity>
 
                 <View style={styles.heroContent}>
                     <Text style={styles.title}>
