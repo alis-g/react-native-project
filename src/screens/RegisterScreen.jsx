@@ -1,5 +1,6 @@
 import { StyleSheet, Text, Pressable, Alert } from 'react-native';
 import { useState } from 'react';
+
 import useAuth from '../contexts/auth-context/useAuth';
 
 import AuthLayout from '../components/AuthLayout';
@@ -140,12 +141,9 @@ export default function RegisterScreen({ navigation }) {
             />
 
             <PrimaryButton
-                title={
-                    isLoading
-                        ? 'Creating Account...'
-                        : 'Create Account'
-                }
+                title="Create Account"
                 onPress={submitHandler}
+                loading={isLoading}
                 disabled={isLoading}
             />
         </AuthLayout>

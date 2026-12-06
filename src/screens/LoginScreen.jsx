@@ -1,5 +1,6 @@
 import { StyleSheet, Text, Pressable, Alert } from 'react-native';
 import { useState } from 'react';
+
 import useAuth from '../contexts/auth-context/useAuth';
 
 import AuthLayout from '../components/AuthLayout';
@@ -57,7 +58,9 @@ export default function LoginScreen({ navigation }) {
                 <Text style={styles.footerText}>
                     Don't have an account?{' '}
                     <Pressable
-                        onPress={() => navigation.navigate('Register')}
+                        onPress={() =>
+                            navigation.navigate('Register')
+                        }
                     >
                         <Text style={styles.footerLink}>
                             Register
@@ -74,7 +77,7 @@ export default function LoginScreen({ navigation }) {
                 autoCapitalize="none"
                 autoComplete="email"
                 value={values.email}
-                onChangeText={(text) =>
+                onChangeText={text =>
                     changeHandler('email', text)
                 }
             />
@@ -86,7 +89,7 @@ export default function LoginScreen({ navigation }) {
                 secureTextEntry
                 autoComplete="current-password"
                 value={values.password}
-                onChangeText={(text) =>
+                onChangeText={text =>
                     changeHandler('password', text)
                 }
             />
@@ -101,8 +104,9 @@ export default function LoginScreen({ navigation }) {
             </Pressable>
 
             <PrimaryButton
-                title={isLoading ? 'Logging in...' : 'Log In'}
+                title="Log In"
                 onPress={submitHandler}
+                loading={isLoading}
                 disabled={isLoading}
             />
         </AuthLayout>
