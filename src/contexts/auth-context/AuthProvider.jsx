@@ -19,29 +19,13 @@ export default function AuthProvider({ children }) {
     const userName =
         user?.user_metadata?.displayName || 'User';
 
-    const register = async (
-        email,
-        password,
-        fullName
-    ) => {
-        try {
-            const result = await authApi.register(
-                email,
-                password,
-                fullName
-            );
+    const register = async (email, password, fullName) => {
+        
+            const result = await authApi.register(email, password, fullName);
 
             setAuth(result);
 
             return result;
-        } catch (error) {
-            Alert.alert(
-                'Registration failed',
-                getErrorMessage(error)
-            );
-
-            throw error;
-        }
     };
 
     const login = async (email, password) => {
@@ -51,25 +35,10 @@ export default function AuthProvider({ children }) {
                 password
             );
 
-            console.log('LOGIN RESULT:', result);
-            console.log(
-                'ACCESS TOKEN:',
-                result?.access_token
-            );
-            console.log(
-                'USER ID:',
-                result?.user?.id
-            );
-
             setAuth(result);
 
             return result;
         } catch (error) {
-            Alert.alert(
-                'Login failed',
-                getErrorMessage(error)
-            );
-
             throw error;
         }
     };

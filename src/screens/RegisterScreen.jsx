@@ -1,74 +1,67 @@
-import { StyleSheet, Text, Pressable, Alert } from 'react-native';
+import {
+    StyleSheet,
+    Text,
+} from 'react-native';
 import { useState } from 'react';
+import {
+    Controller,
+    useForm,
+} from 'react-hook-form';
 
 import useAuth from '../contexts/auth-context/useAuth';
 
 import AuthLayout from '../components/AuthLayout';
 import FormInput from '../components/FormInput';
 import PrimaryButton from '../components/PrimaryButton';
+import AuthFooter from '../components/AuthFooter';
+
+import {
+    fullNameRules,
+    emailRules,
+    passwordRules,
+} from '../utils/validation';
+
+import { getErrorMessage } from '../utils/errorUtils';
 
 export default function RegisterScreen({ navigation }) {
     const { register } = useAuth();
 
-    const [values, setValues] = useState({
-        fullName: '',
-        email: '',
-        password: '',
-        confirmPassword: '',
-    });
-
     const [isLoading, setIsLoading] = useState(false);
 
-    const changeHandler = (name, value) => {
-        setValues(state => ({
-            ...state,
-            [name]: value,
-        }));
-    };
+    const {
+        control,
+        handleSubmit,
+        setError,
+        watch,
+        formState: { errors },
+    } = useForm({
+        defaultValues: {
+            fullName: '',
+            email: '',
+            password: '',
+            confirmPassword: '',
+        },
+    });
 
-    const submitHandler = async () => {
-        if (
-            !values.fullName.trim() ||
-            !values.email.trim() ||
-            !values.password ||
-            !values.confirmPassword
-        ) {
-            Alert.alert(
-                'Missing information',
-                'Please fill in all fields.'
-            );
-            return;
-        }
+    const password = watch('password');
 
-        if (values.password.length < 6) {
-            Alert.alert(
-                'Invalid password',
-                'Password must be at least 6 characters.'
-            );
-            return;
-        }
-
-        if (values.password !== values.confirmPassword) {
-            Alert.alert(
-                'Passwords do not match',
-                'Please make sure both passwords are the same.'
-            );
-            return;
-        }
-
+    const submitHandler = async data => {
         try {
             setIsLoading(true);
 
             await register(
-                values.email.trim(),
-                values.password,
-                values.fullName.trim()
+                data.email.trim(),
+                data.password,
+                data.fullName.trim()
             );
         } catch (error) {
-            Alert.alert(
-                'Registration failed',
-                error.message || 'Something went wrong.'
-            );
+            setError('email', {
+                type: 'server',
+                message: getErrorMessage(
+                    error,
+                    'Registration failed.'
+                ),
+            });
         } finally {
             setIsLoading(false);
         }
@@ -79,70 +72,144 @@ export default function RegisterScreen({ navigation }) {
             title="Create Account"
             subtitle="Create your account and start exploring new mountains."
             footer={
-                <Text style={styles.footerText}>
-                    Already have an account?{' '}
-                    <Pressable
-                        onPress={() => navigation.navigate('Login')}
-                    >
-                        <Text style={styles.footerLink}>
-                            Log In
-                        </Text>
-                    </Pressable>
-                </Text>
+                <AuthFooter
+                    text="Already have an account?"
+                    linkText="Login"
+                    onPress={() =>
+                        navigation.navigate('Login')
+                    }
+                />
             }
         >
-            <FormInput
-                label="Full Name"
-                icon="👤"
-                placeholder="Alex Traveler"
-                autoCapitalize="words"
-                autoComplete="name"
-                value={values.fullName}
-                onChangeText={text =>
-                    changeHandler('fullName', text)
-                }
+            <Controller
+                control={control}
+                name="fullName"
+                rules={fullNameRules}
+                render={({
+                    field: {
+                        onChange,
+                        onBlur,
+                        value,
+                    },
+                }) => (
+                    <FormInput
+                        label="Full Name"
+                        icon="👤"
+                        placeholder="Alex Traveler"
+                        autoCapitalize="words"
+                        autoComplete="name"
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                    />
+                )}
             />
 
-            <FormInput
-                label="Email"
-                icon="✉️"
-                placeholder="you@example.com"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                value={values.email}
-                onChangeText={text =>
-                    changeHandler('email', text)
-                }
+            {errors.fullName && (
+                <Text style={styles.errorText}>
+                    {errors.fullName.message}
+                </Text>
+            )}
+
+            <Controller
+                control={control}
+                name="email"
+                rules={emailRules}
+                render={({
+                    field: {
+                        onChange,
+                        onBlur,
+                        value,
+                    },
+                }) => (
+                    <FormInput
+                        label="Email"
+                        icon="✉️"
+                        placeholder="you@example.com"
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoComplete="email"
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                    />
+                )}
             />
 
-            <FormInput
-                label="Password"
-                icon="🔒"
-                placeholder="At least 6 characters"
-                secureTextEntry
-                autoComplete="new-password"
-                value={values.password}
-                onChangeText={text =>
-                    changeHandler('password', text)
-                }
+            {errors.email && (
+                <Text style={styles.errorText}>
+                    {errors.email.message}
+                </Text>
+            )}
+
+            <Controller
+                control={control}
+                name="password"
+                rules={passwordRules}
+                render={({
+                    field: {
+                        onChange,
+                        onBlur,
+                        value,
+                    },
+                }) => (
+                    <FormInput
+                        label="Password"
+                        icon="🔒"
+                        placeholder="At least 6 characters"
+                        secureTextEntry
+                        autoComplete="new-password"
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                    />
+                )}
             />
 
-            <FormInput
-                label="Confirm Password"
-                icon="🔒"
-                placeholder="Repeat your password"
-                secureTextEntry
-                autoComplete="new-password"
-                value={values.confirmPassword}
-                onChangeText={text =>
-                    changeHandler('confirmPassword', text)
-                }
+            {errors.password && (
+                <Text style={styles.errorText}>
+                    {errors.password.message}
+                </Text>
+            )}
+
+            <Controller
+                control={control}
+                name="confirmPassword"
+                rules={{
+                    required: 'Please confirm your password',
+                    validate: value =>
+                        value === password ||
+                        'Passwords do not match',
+                }}
+                render={({
+                    field: {
+                        onChange,
+                        onBlur,
+                        value,
+                    },
+                }) => (
+                    <FormInput
+                        label="Confirm Password"
+                        icon="🔒"
+                        placeholder="Repeat your password"
+                        secureTextEntry
+                        autoComplete="new-password"
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                    />
+                )}
             />
+
+            {errors.confirmPassword && (
+                <Text style={styles.errorText}>
+                    {errors.confirmPassword.message}
+                </Text>
+            )}
 
             <PrimaryButton
                 title="Create Account"
-                onPress={submitHandler}
+                onPress={handleSubmit(submitHandler)}
                 loading={isLoading}
                 disabled={isLoading}
             />
@@ -151,13 +218,10 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    footerText: {
-        fontSize: 14,
-        color: 'rgba(255, 255, 255, 0.85)',
-    },
-
-    footerLink: {
-        fontWeight: '700',
-        color: '#FFFFFF',
+    errorText: {
+        fontSize: 12,
+        color: '#D93636',
+        marginTop: -10,
+        marginBottom: 12,
     },
 });

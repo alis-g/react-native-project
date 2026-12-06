@@ -5,6 +5,7 @@ import {
     Text,
     View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AuthLayout({
     title,
@@ -13,9 +14,11 @@ export default function AuthLayout({
     footer,
 }) {
     return (
+        <SafeAreaView style={styles.screen}>
         <KeyboardAvoidingView
             style={styles.screen}
-            behavior="padding"
+            behavior="height"
+            
         >
             <ScrollView
                 contentContainerStyle={styles.scrollContent}
@@ -56,50 +59,56 @@ export default function AuthLayout({
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    keyboard: {
+    flex: 1,
+},
     screen: {
         flex: 1,
         backgroundColor: '#39709F',
     },
 
-    scrollContent: {
-        flexGrow: 1,
-        justifyContent: 'center',
-        paddingHorizontal: 20,
-        paddingTop: 50,
-        paddingBottom: 35,
-    },
-
+scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 40,
+    paddingBottom: 35,
+},
     brand: {
         alignItems: 'center',
         marginBottom: 28,
     },
 
-    logo: {
-        width: 72,
-        height: 72,
-        borderRadius: 22,
-        backgroundColor: '#FFFFFF',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 14,
+logo: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
 
-        shadowColor: '#183B5B',
-        shadowOffset: {
-            width: 0,
-            height: 5,
-        },
-        shadowOpacity: 0.12,
-        shadowRadius: 10,
-        elevation: 5,
+    shadowColor: '#183B5B',
+    shadowOffset: {
+        width: 0,
+        height: 5,
     },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 5,
+},
 
-    logoEmoji: {
-        fontSize: 36,
-    },
+logoEmoji: {
+    fontSize: 32,
+},
+
+brand: {
+    alignItems: 'center',
+    marginBottom: 20,
+},
 
     appName: {
         fontSize: 30,

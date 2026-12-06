@@ -1,5 +1,12 @@
-import { StyleSheet, Text, Pressable, Alert } from 'react-native';
+import {
+    StyleSheet,
+    Text,
+    Pressable,
+    Alert,
+    View,
+} from 'react-native';
 import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 
 import useAuth from '../contexts/auth-context/useAuth';
 
@@ -7,44 +14,43 @@ import AuthLayout from '../components/AuthLayout';
 import FormInput from '../components/FormInput';
 import PrimaryButton from '../components/PrimaryButton';
 
+import {
+    emailRules,
+    passwordRules,
+} from '../utils/validation';
+import { getErrorMessage } from '../utils/errorUtils';
+import AuthFooter from '../components/AuthFooter';
+
 export default function LoginScreen({ navigation }) {
     const { login } = useAuth();
 
-    const [values, setValues] = useState({
-        email: '',
-        password: '',
-    });
-
     const [isLoading, setIsLoading] = useState(false);
 
-    const changeHandler = (name, value) => {
-        setValues(state => ({
-            ...state,
-            [name]: value,
-        }));
-    };
+    const {
+        control,
+        handleSubmit,
+        setError,
+        formState: { errors },
+    } = useForm({
+        defaultValues: {
+            email: '',
+            password: '',
+        },
+    });
 
-    const submitHandler = async () => {
-        if (!values.email.trim() || !values.password) {
-            Alert.alert(
-                'Missing information',
-                'Please enter your email and password.'
-            );
-            return;
-        }
-
+    const submitHandler = async data => {
         try {
             setIsLoading(true);
 
             await login(
-                values.email.trim(),
-                values.password
+                data.email.trim(),
+                data.password
             );
         } catch (error) {
-            Alert.alert(
-                'Login failed',
-                error.message || 'Something went wrong.'
-            );
+            setError('password', {
+                type: 'server',
+                message: 'Invalid email or password.',
+            });
         } finally {
             setIsLoading(false);
         }
@@ -55,57 +61,78 @@ export default function LoginScreen({ navigation }) {
             title="Welcome Back"
             subtitle="Sign in to continue your adventure."
             footer={
-                <Text style={styles.footerText}>
-                    Don't have an account?{' '}
-                    <Pressable
-                        onPress={() =>
-                            navigation.navigate('Register')
-                        }
-                    >
-                        <Text style={styles.footerLink}>
-                            Register
-                        </Text>
-                    </Pressable>
-                </Text>
+                <AuthFooter
+                    text="Don't have an account?"
+                    linkText="Register"
+                    onPress={() => navigation.navigate('Register')}
+                />
             }
         >
-            <FormInput
-                label="Email"
-                icon="✉️"
-                placeholder="you@example.com"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                value={values.email}
-                onChangeText={text =>
-                    changeHandler('email', text)
-                }
+            <Controller
+                control={control}
+                name="email"
+                rules={emailRules}
+                render={({
+                    field: {
+                        onChange,
+                        onBlur,
+                        value,
+                    },
+                }) => (
+                    <FormInput
+                        label="Email"
+                        icon="✉️"
+                        placeholder="you@example.com"
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoComplete="email"
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                    />
+                )}
             />
 
-            <FormInput
-                label="Password"
-                icon="🔒"
-                placeholder="Enter your password"
-                secureTextEntry
-                autoComplete="current-password"
-                value={values.password}
-                onChangeText={text =>
-                    changeHandler('password', text)
-                }
-            />
-
-            <Pressable
-                style={styles.forgotButton}
-                onPress={() => {}}
-            >
-                <Text style={styles.forgotText}>
-                    Forgot password?
+            {errors.email && (
+                <Text style={styles.errorText}>
+                    {errors.email.message}
                 </Text>
-            </Pressable>
+            )}
+
+            <Controller
+                control={control}
+                name="password"
+                rules={passwordRules}
+                render={({
+                    field: {
+                        onChange,
+                        onBlur,
+                        value,
+                    },
+                }) => (
+                    <FormInput
+                        label="Password"
+                        icon="🔒"
+                        placeholder="Enter your password"
+                        secureTextEntry
+                        autoComplete="current-password"
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                    />
+                )}
+            />
+
+            {errors.password && (
+                <Text style={styles.errorText}>
+                    {errors.password.message}
+                </Text>
+            )}
+
 
             <PrimaryButton
                 title="Log In"
-                onPress={submitHandler}
+                onPress={handleSubmit(submitHandler)}
                 loading={isLoading}
                 disabled={isLoading}
             />
@@ -114,25 +141,28 @@ export default function LoginScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+    footer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
     footerText: {
         fontSize: 14,
         color: 'rgba(255, 255, 255, 0.85)',
     },
 
     footerLink: {
-        fontWeight: '700',
-        color: '#FFFFFF',
-    },
-
-    forgotButton: {
-        alignSelf: 'flex-end',
-        marginTop: -4,
-        marginBottom: 18,
-    },
-
-    forgotText: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#39709F',
+        color: '#FFFFFF',
+        marginLeft: 8,
+    },
+
+    errorText: {
+        fontSize: 12,
+        color: '#D93636',
+        marginTop: -10,
+        marginBottom: 12,
     },
 });

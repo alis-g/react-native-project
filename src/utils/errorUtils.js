@@ -6,7 +6,10 @@
  * @param {string} [fallback]
  * @returns {string}
  */
-export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
+export function getErrorMessage(
+    error,
+    fallback = 'Something went wrong. Please try again.'
+) {
     if (!error) {
         return fallback;
     }
@@ -15,7 +18,6 @@ export function getErrorMessage(error, fallback = 'Something went wrong. Please 
         return error;
     }
 
-    // Server responded with an error status (4xx / 5xx)
     const data = error.response?.data;
 
     if (data) {
@@ -34,10 +36,19 @@ export function getErrorMessage(error, fallback = 'Something went wrong. Please 
         }
     }
 
-    // Request was sent but no response came back (network / timeout)
+    // Request was sent but no response came back
+    // (network / timeout)
     if (error.request && !error.response) {
         return 'Network error. Please check your connection.';
     }
 
-    return error.message ? String(error.message) : fallback;
+    // The server returned a 400 without a useful
+    // user-friendly message.
+    if (error.response?.status === 400) {
+        return fallback;
+    }
+
+    return error.message
+        ? String(error.message)
+        : fallback;
 }
