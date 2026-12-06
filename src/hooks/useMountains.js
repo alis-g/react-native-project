@@ -6,9 +6,14 @@ export default function useMountains() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
-    const loadMountains = useCallback(async () => {
+    const loadMountains = useCallback(async (showLoading = true) => {
         try {
+            if (showLoading) {
+                setLoading(true);
+            }
+
             const data = await mountainsApi.getAll();
+
             setMountains(data);
         } catch (error) {
             console.log(
@@ -16,7 +21,9 @@ export default function useMountains() {
                 error?.response?.data || error?.message
             );
         } finally {
-            setLoading(false);
+            if (showLoading) {
+                setLoading(false);
+            }
         }
     }, []);
 
@@ -27,7 +34,7 @@ export default function useMountains() {
     const refresh = async () => {
         setRefreshing(true);
 
-        await loadMountains();
+        await loadMountains(false);
 
         setRefreshing(false);
     };

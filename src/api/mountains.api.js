@@ -73,8 +73,6 @@ export async function update(mountainId, mountain, userId, accessToken) {
     return result.data;
 }
 export async function remove(mountainId, accessToken) {
-    console.log('DELETE TOKEN:', accessToken);
-
     const result = await api.delete('/mountains', {
         params: {
             id: `eq.${mountainId}`,

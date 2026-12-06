@@ -4,15 +4,17 @@ import {
     StyleSheet,
     ScrollView,
     TouchableOpacity,
+    RefreshControl,
 } from 'react-native';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import * as Location from 'expo-location';
 
 import MapComponent from '../components/MapComponent';
 import UserHeader from '../components/UserHeader';
 import MountainCard from '../components/MountainCard';
 import SwipeableCard from '../components/SwipeableCard';
+import Loading from '../components/Loading';
 
 import useMountains from '../hooks/useMountains';
 import useFavorites from '../hooks/useFavorites';
@@ -20,6 +22,8 @@ import useFavorites from '../hooks/useFavorites';
 export default function HomeScreen({ navigation }) {
     const {
         mountains,
+        loading,
+        refresh,
     } = useMountains();
 
     const {
@@ -28,29 +32,26 @@ export default function HomeScreen({ navigation }) {
     } = useFavorites();
 
     const [location, setLocation] = useState(null);
+    const [refreshing, setRefreshing] = useState(false);
 
-    useEffect(() => {
-        async function getLocation() {
-            const { status } =
-                await Location.requestForegroundPermissionsAsync();
+    const handleRefresh = async () => {
+        setRefreshing(true);
 
-            if (status !== 'granted') {
-                return;
-            }
+        await refresh();
 
-            const currentLocation =
-                await Location.getCurrentPositionAsync({});
-
-            setLocation(currentLocation);
-        }
-
-        getLocation();
-    }, []);
+        setRefreshing(false);
+    };
 
     return (
         <ScrollView
             style={styles.container}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={handleRefresh}
+                />
+            }
         >
             <UserHeader
                 navigation={navigation}
@@ -60,7 +61,9 @@ export default function HomeScreen({ navigation }) {
             <TouchableOpacity
                 style={styles.startCard}
                 onPress={() =>
-                    navigation.navigate('AddMountain')
+                    navigation.navigate(
+                        'AddMountain'
+                    )
                 }
             >
                 <View style={styles.startContent}>
@@ -118,31 +121,37 @@ export default function HomeScreen({ navigation }) {
                 </TouchableOpacity>
             </View>
 
-            {mountains
-                .slice(0, 3)
-                .map(mountain => {
-                    const isFavorite =
-                        favoriteIds.includes(
-                            mountain.id
-                        );
+            {loading ? (
+                <Loading />
+            ) : (
+                mountains
+                    .slice(0, 3)
+                    .map(mountain => {
+                        const isFavorite =
+                            favoriteIds.includes(
+                                mountain.id
+                            );
 
-                    return (
-                        <SwipeableCard
-                            key={mountain.id}
-                            isOwner={false}
-                            isFavorite={isFavorite}
-                            onFavorite={() =>
-                                toggleFavorite(
-                                    mountain.id
-                                )
-                            }
-                        >
-                            <MountainCard
-                                {...mountain}
-                            />
-                        </SwipeableCard>
-                    );
-                })}
+                        return (
+                            <SwipeableCard
+                                key={mountain.id}
+                                isOwner={false}
+                                isFavorite={
+                                    isFavorite
+                                }
+                                onFavorite={() =>
+                                    toggleFavorite(
+                                        mountain.id
+                                    )
+                                }
+                            >
+                                <MountainCard
+                                    {...mountain}
+                                />
+                            </SwipeableCard>
+                        );
+                    })
+            )}
 
             <View style={styles.bottomSpace} />
         </ScrollView>

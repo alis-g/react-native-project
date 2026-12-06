@@ -1,17 +1,32 @@
-import { useCallback, useState, } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View,} from 'react-native';
+import {
+    Image,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { mountainsApi, favoritesApi } from '../api';
 import useAuth from '../contexts/auth-context/useAuth';
 import useMountainActions from '../hooks/useMountainsActions';
 
+import Loading from '../components/Loading';
 
-
-export default function MountainDetailsScreen({ navigation, route }) {
+export default function MountainDetailsScreen({
+    navigation,
+    route,
+}) {
     const { mountainId } = route.params;
 
     const { user } = useAuth();
@@ -23,42 +38,60 @@ export default function MountainDetailsScreen({ navigation, route }) {
 
     const [mountain, setMountain] = useState(null);
     const [isFavorite, setIsFavorite] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+
+    const loadMountain = useCallback(
+        async (showLoading = true) => {
+            try {
+                if (showLoading) {
+                    setLoading(true);
+                }
+
+                const data =
+                    await mountainsApi.getOne(mountainId);
+
+                setMountain(data);
+
+                if (user?.id) {
+                    const favorite =
+                        await favoritesApi.isFavorite(
+                            user.id,
+                            mountainId
+                        );
+
+                    setIsFavorite(favorite);
+                }
+            } catch (error) {
+                console.log(
+                    'MOUNTAIN DETAILS ERROR:',
+                    error?.response?.data ||
+                    error?.message ||
+                    error
+                );
+            } finally {
+                if (showLoading) {
+                    setLoading(false);
+                }
+            }
+        },
+        [mountainId, user?.id]
+    );
 
     useFocusEffect(
         useCallback(() => {
-            const loadMountain = async () => {
-                try {
-                    const data = await mountainsApi.getOne(mountainId);
-
-                    setMountain(data);
-
-                    if (user?.id) {
-                        const favorite =
-                            await favoritesApi.isFavorite(
-                                user.id,
-                                mountainId
-                            );
-
-                        setIsFavorite(favorite);
-                    }
-                } catch (error) {
-                    Alert.alert(
-                        'Error',
-                        error.message
-                    );
-                }
-            };
-
             loadMountain();
-        }, [mountainId, user?.id])
+        }, [loadMountain])
     );
+
+    const refresh = async () => {
+        setRefreshing(true);
+        await loadMountain(false);
+        setRefreshing(false);
+    };
 
     const favoriteHandler = async () => {
         if (!user?.id) {
-            Alert.alert(
-                'Authentication error',
-                'You need to be logged in.'
-            );
             return;
         }
 
@@ -85,18 +118,30 @@ export default function MountainDetailsScreen({ navigation, route }) {
                 error?.response ||
                 error
             );
-
-            Alert.alert(
-                'Error',
-                error?.response?.data?.message ||
-                error?.message ||
-                'Unable to update favorites.'
-            );
         }
     };
 
+    if (loading) {
+        return <Loading />;
+    }
+
     if (!mountain) {
-        return null;
+        return (
+            <SafeAreaView style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>
+                    Unable to load mountain.
+                </Text>
+
+                <TouchableOpacity
+                    style={styles.retryButton}
+                    onPress={() => loadMountain()}
+                >
+                    <Text style={styles.retryButtonText}>
+                        Try Again
+                    </Text>
+                </TouchableOpacity>
+            </SafeAreaView>
+        );
     }
 
     const isOwner =
@@ -106,184 +151,141 @@ export default function MountainDetailsScreen({ navigation, route }) {
         <ScrollView
             style={styles.container}
             showsVerticalScrollIndicator={false}
-        >
-            <View style={styles.hero}>
-                <Image
-                    source={{
-                        uri: mountain.image_url,
-                    }}
-                    style={styles.image}
+            refreshControl={
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={refresh}
                 />
-
-                <View style={styles.overlay} />
-
-                <TouchableOpacity
-                    style={styles.favoriteButton}
-                    onPress={favoriteHandler}
-                    activeOpacity={0.8}
-                >
-                    <Ionicons
-                        name={
-                            isFavorite
-                                ? 'heart'
-                                : 'heart-outline'
-                        }
-                        size={25}
-                        color="#477D91"
+            }
+        >
+            <SafeAreaView>
+                <View style={styles.hero}>
+                    <Image
+                        source={{
+                            uri: mountain.image_url,
+                        }}
+                        style={styles.image}
                     />
-                </TouchableOpacity>
 
-                <View style={styles.heroContent}>
-                    <Text style={styles.title}>
-                        {mountain.name}
-                    </Text>
+                    <View style={styles.overlay} />
 
-                    <View style={styles.locationRow}>
+                    <TouchableOpacity
+                        style={styles.favoriteButton}
+                        onPress={favoriteHandler}
+                        activeOpacity={0.8}
+                    >
                         <Ionicons
-                            name="location-outline"
-                            size={15}
-                            color="#FFFFFF"
+                            name={
+                                isFavorite
+                                    ? 'heart'
+                                    : 'heart-outline'
+                            }
+                            size={25}
+                            color="#477D91"
                         />
+                    </TouchableOpacity>
 
-                        <Text style={styles.location}>
-                            {mountain.location}
-                        </Text>
-                    </View>
-                </View>
-            </View>
-
-            <View style={styles.content}>
-                <Text style={styles.sectionTitle}>
-                    Mountain details
-                </Text>
-
-                <View style={styles.statsContainer}>
-                    <View style={styles.statCard}>
-                        <Text style={styles.statLabel}>
-                            DIFFICULTY
+                    <View style={styles.heroContent}>
+                        <Text style={styles.title}>
+                            {mountain.name}
                         </Text>
 
-                        <Text style={styles.difficulty}>
-                            {mountain.difficulty}
-                        </Text>
-                    </View>
+                        <View style={styles.locationRow}>
+                            <Ionicons
+                                name="location-outline"
+                                size={15}
+                                color="#FFFFFF"
+                            />
 
-                    <View style={styles.statCard}>
-                        <Text style={styles.statLabel}>
-                            ELEVATION
-                        </Text>
-
-                        <Text style={styles.statValue}>
-                            {mountain.elevation} m
-                        </Text>
-                    </View>
-                </View>
-
-                <Text style={styles.aboutTitle}>
-                    About
-                </Text>
-
-                <Text style={styles.description}>
-                    {mountain.description}
-                </Text>
-
-                {isOwner && (
-                    <View style={styles.actions}>
-                        <TouchableOpacity
-                            style={styles.editButton}
-                            onPress={() =>
-                                editMountain(
-                                    navigation,
-                                    mountainId
-                                )
-                            }
-                            activeOpacity={0.8}
-                        >
-                            <Text style={styles.editButtonText}>
-                                Edit Mountain
+                            <Text style={styles.location}>
+                                {mountain.location}
                             </Text>
-                        </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
 
-                        <TouchableOpacity
-                            style={styles.deleteButton}
-                            onPress={() =>
-                                deleteMountain(
-                                    mountainId,
-                                    () => navigation.goBack()
-                                )
-                            }
-                            activeOpacity={0.8}
-                        >
-                            <Text style={styles.deleteButtonText}>
-                                Delete Mountain
+                <View style={styles.content}>
+                    <Text style={styles.sectionTitle}>
+                        Mountain details
+                    </Text>
+
+                    <View style={styles.statsContainer}>
+                        <View style={styles.statCard}>
+                            <Text style={styles.statLabel}>
+                                DIFFICULTY
                             </Text>
-                        </TouchableOpacity>
-                    </View>
-                )}
 
-                <View style={styles.commentsHeader}>
-                    <Text style={styles.commentsTitle}>
-                        Comments
-                    </Text>
+                            <Text style={styles.difficulty}>
+                                {mountain.difficulty}
+                            </Text>
+                        </View>
 
-                    <Text style={styles.commentsCount}>
-                        3
-                    </Text>
-                </View>
+                        <View style={styles.statCard}>
+                            <Text style={styles.statLabel}>
+                                ELEVATION
+                            </Text>
 
-                <View style={styles.commentCard}>
-                    <View style={styles.commentTop}>
-                        <Text style={styles.commentName}>
-                            Alex
-                        </Text>
-
-                        <Text style={styles.commentDate}>
-                            2 days ago
-                        </Text>
+                            <Text style={styles.statValue}>
+                                {mountain.elevation} m
+                            </Text>
+                        </View>
                     </View>
 
-                    <Text style={styles.commentText}>
-                        Amazing mountain and incredible views.
+                    <Text style={styles.aboutTitle}>
+                        About
                     </Text>
-                </View>
 
-                <View style={styles.commentCard}>
-                    <View style={styles.commentTop}>
-                        <Text style={styles.commentName}>
-                            Maria
-                        </Text>
-
-                        <Text style={styles.commentDate}>
-                            1 week ago
-                        </Text>
-                    </View>
-
-                    <Text style={styles.commentText}>
-                        The landscape around the lakes is beautiful.
+                    <Text style={styles.description}>
+                        {mountain.description}
                     </Text>
+
+                    {isOwner && (
+                        <View style={styles.actions}>
+                            <TouchableOpacity
+                                style={styles.editButton}
+                                onPress={() =>
+                                    editMountain(
+                                        navigation,
+                                        mountainId
+                                    )
+                                }
+                                activeOpacity={0.8}
+                            >
+                                <Text
+                                    style={
+                                        styles.editButtonText
+                                    }
+                                >
+                                    Edit Mountain
+                                </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.deleteButton}
+                                onPress={() =>
+                                    deleteMountain(
+                                        mountainId,
+                                        () =>
+                                            navigation.goBack()
+                                    )
+                                }
+                                activeOpacity={0.8}
+                            >
+                                <Text
+                                    style={
+                                        styles.deleteButtonText
+                                    }
+                                >
+                                    Delete Mountain
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
                 </View>
-
-                <View style={styles.commentCard}>
-                    <View style={styles.commentTop}>
-                        <Text style={styles.commentName}>
-                            Daniel
-                        </Text>
-
-                        <Text style={styles.commentDate}>
-                            2 weeks ago
-                        </Text>
-                    </View>
-
-                    <Text style={styles.commentText}>
-                        Definitely worth visiting. One of my
-                        favorite mountains so far.
-                    </Text>
-                </View>
-            </View>
+            </SafeAreaView>
         </ScrollView>
     );
 }
-
 
 const styles = StyleSheet.create({
     container: {
@@ -442,63 +444,32 @@ const styles = StyleSheet.create({
         fontWeight: '700',
     },
 
-    commentsHeader: {
-        flexDirection: 'row',
+    emptyContainer: {
+        flex: 1,
+        backgroundColor: '#F2F5F7',
         alignItems: 'center',
-        marginTop: 30,
-        marginBottom: 14,
+        justifyContent: 'center',
+        padding: 20,
     },
 
-    commentsTitle: {
-        fontSize: 22,
-        fontWeight: '800',
-        color: '#26343A',
-    },
-
-    commentsCount: {
-        marginLeft: 9,
-        minWidth: 28,
-        height: 28,
-        paddingHorizontal: 8,
-        borderRadius: 14,
-        backgroundColor: '#E6F0F3',
-        color: '#477D91',
-        fontSize: 12,
-        fontWeight: '800',
-        textAlign: 'center',
-        textAlignVertical: 'center',
-    },
-
-    commentCard: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: '#DDE5E8',
-        padding: 15,
-        marginBottom: 11,
-    },
-
-    commentTop: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 8,
-    },
-
-    commentName: {
-        fontSize: 14,
-        fontWeight: '800',
-        color: '#26343A',
-    },
-
-    commentDate: {
-        fontSize: 11,
-        color: '#9AA3A8',
-    },
-
-    commentText: {
-        fontSize: 14,
-        lineHeight: 21,
+    emptyText: {
+        fontSize: 16,
         color: '#71818A',
+        marginBottom: 18,
+    },
+
+    retryButton: {
+        height: 46,
+        paddingHorizontal: 24,
+        borderRadius: 13,
+        backgroundColor: '#477D91',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    retryButtonText: {
+        color: '#FFFFFF',
+        fontSize: 14,
+        fontWeight: '700',
     },
 });

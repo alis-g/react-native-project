@@ -3,6 +3,7 @@ import {
     Text,
     StyleSheet,
     FlatList,
+    TouchableOpacity,
 } from 'react-native';
 
 import { useCallback } from 'react';
@@ -13,10 +14,10 @@ import useAuth from '../contexts/auth-context/useAuth';
 import ListCard from '../components/ListCard';
 import SwipeableCard from '../components/SwipeableCard';
 import UserHeader from '../components/UserHeader';
+import Loading from '../components/Loading';
 
 import useMountains from '../hooks/useMountains';
 import useMountainActions from '../hooks/useMountainsActions';
-
 
 export default function MyMountainsScreen({
     navigation,
@@ -25,6 +26,7 @@ export default function MyMountainsScreen({
 
     const {
         mountains,
+        loading,
         refreshing,
         refresh,
         loadMountains,
@@ -116,11 +118,7 @@ export default function MyMountainsScreen({
                         />
 
                         <View style={styles.stats}>
-                            <View
-                                style={
-                                    styles.stat
-                                }
-                            >
+                            <View style={styles.stat}>
                                 <Text
                                     style={
                                         styles.statValue
@@ -146,11 +144,7 @@ export default function MyMountainsScreen({
                                 }
                             />
 
-                            <View
-                                style={
-                                    styles.stat
-                                }
-                            >
+                            <View style={styles.stat}>
                                 <Text
                                     style={
                                         styles.statValue
@@ -174,11 +168,7 @@ export default function MyMountainsScreen({
                                 }
                             />
 
-                            <View
-                                style={
-                                    styles.stat
-                                }
-                            >
+                            <View style={styles.stat}>
                                 <Text
                                     style={
                                         styles.statValue
@@ -207,28 +197,62 @@ export default function MyMountainsScreen({
                     </View>
                 }
                 ListEmptyComponent={
-                    <View
-                        style={
-                            styles.emptyContainer
-                        }
-                    >
-                        <Text
+                    loading ? (
+                        <Loading />
+                    ) : (
+                        <View
                             style={
-                                styles.emptyTitle
+                                styles.emptyContainer
                             }
                         >
-                            No mountains yet
-                        </Text>
+                            <Text
+                                style={
+                                    styles.emptyTitle
+                                }
+                            >
+                                No mountains yet
+                            </Text>
 
-                        <Text
-                            style={
-                                styles.emptyText
+                            <Text
+                                style={
+                                    styles.emptyText
+                                }
+                            >
+                                Start adding mountains
+                                to build your collection.
+                            </Text>
+                        </View>
+                    )
+                }
+                ListFooterComponent={
+                    !loading ? (
+                        <TouchableOpacity
+                            style={styles.addButton}
+                            onPress={() =>
+                                navigation.navigate('Main', {
+                                    screen: 'AddMountain',
+                                })
                             }
                         >
-                            Start adding mountains
-                            to build your collection.
-                        </Text>
-                    </View>
+                            <Text
+                                style={
+                                    styles.addButtonIcon
+                                }
+                            >
+                                +
+                            </Text>
+
+                            <Text
+                                style={
+                                    styles.addButtonText
+                                }
+                            >
+                                {userMountains.length
+                                    ? 'Add More Mountains'
+                                    : 'Add Mountain'}
+                            </Text>
+                        </TouchableOpacity>
+                    ) : null
                 }
             />
         </View>
@@ -252,14 +276,11 @@ const styles = StyleSheet.create({
         borderRadius: 18,
         borderWidth: 1,
         borderColor: '#DDE5E8',
-
         paddingVertical: 18,
         paddingHorizontal: 10,
-
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-around',
-
         marginTop: 10,
         marginBottom: 24,
     },
@@ -310,5 +331,29 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: '#71818A',
         textAlign: 'center',
+    },
+
+    addButton: {
+        height: 52,
+        borderRadius: 16,
+        backgroundColor: '#477D91',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 8,
+    },
+
+    addButtonIcon: {
+        color: '#FFFFFF',
+        fontSize: 25,
+        fontWeight: '400',
+        marginRight: 8,
+        marginTop: -2,
+    },
+
+    addButtonText: {
+        color: '#FFFFFF',
+        fontSize: 15,
+        fontWeight: '700',
     },
 });
