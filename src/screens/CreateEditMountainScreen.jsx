@@ -11,9 +11,17 @@ import {
 import Ionicons from '@react-native-vector-icons/ionicons';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
+import {
+    Controller,
+    useForm,
+} from 'react-hook-form';
 
 import { mountainsApi } from '../api';
 import { getErrorMessage } from '../utils/errorUtils';
+import {
+    requiredRules,
+    elevationRules,
+} from '../utils/validation';
 
 import PhotoPicker from '../components/PhotoPicker';
 import MapComponent from '../components/MapComponent';
@@ -34,14 +42,6 @@ export default function CreateEditMountainScreen({
 
     const [image, setImage] = useState(null);
 
-    const [values, setValues] = useState({
-        name: '',
-        location: '',
-        description: '',
-        elevation: '',
-        difficulty: '',
-    });
-
     const [coordinates, setCoordinates] = useState({
         latitude: 42.7339,
         longitude: 25.4858,
@@ -56,19 +56,20 @@ export default function CreateEditMountainScreen({
         message: '',
     });
 
-    const changeHandler = (name, value) => {
-        setValues(current => ({
-            ...current,
-            [name]: value,
-        }));
-
-        if (status.type === 'error') {
-            setStatus({
-                type: '',
-                message: '',
-            });
-        }
-    };
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        formState: { errors },
+    } = useForm({
+        defaultValues: {
+            name: '',
+            location: '',
+            description: '',
+            elevation: '',
+            difficulty: '',
+        },
+    });
 
     useEffect(() => {
         if (!isEdit || !mountainId || !auth?.access_token) {
@@ -91,14 +92,27 @@ export default function CreateEditMountainScreen({
                     return;
                 }
 
-                setValues({
-                    name: mountain.name ?? '',
-                    location: mountain.location ?? '',
-                    description: mountain.description ?? '',
-                    elevation:
-                        mountain.elevation?.toString() ?? '',
-                    difficulty: mountain.difficulty ?? '',
-                });
+                setValue('name', mountain.name ?? '');
+
+                setValue(
+                    'location',
+                    mountain.location ?? ''
+                );
+
+                setValue(
+                    'description',
+                    mountain.description ?? ''
+                );
+
+                setValue(
+                    'elevation',
+                    mountain.elevation?.toString() ?? ''
+                );
+
+                setValue(
+                    'difficulty',
+                    mountain.difficulty ?? ''
+                );
 
                 setImage(mountain.image_url ?? null);
 
@@ -107,8 +121,12 @@ export default function CreateEditMountainScreen({
                     mountain.longitude != null
                 ) {
                     setCoordinates({
-                        latitude: Number(mountain.latitude),
-                        longitude: Number(mountain.longitude),
+                        latitude: Number(
+                            mountain.latitude
+                        ),
+                        longitude: Number(
+                            mountain.longitude
+                        ),
                     });
                 }
             } catch (error) {
@@ -119,7 +137,8 @@ export default function CreateEditMountainScreen({
 
                 setStatus({
                     type: 'error',
-                    message: 'Unable to load mountain information.',
+                    message:
+                        'Unable to load mountain information.',
                 });
             } finally {
                 setPageLoading(false);
@@ -127,7 +146,12 @@ export default function CreateEditMountainScreen({
         };
 
         loadMountain();
-    }, [isEdit, mountainId, auth?.access_token]);
+    }, [
+        isEdit,
+        mountainId,
+        auth?.access_token,
+        setValue,
+    ]);
 
     const useCurrentLocationHandler = async () => {
         setStatus({
@@ -179,9 +203,12 @@ export default function CreateEditMountainScreen({
                         .filter(Boolean)
                         .join(', ');
 
-                    changeHandler(
+                    setValue(
                         'location',
-                        locationName
+                        locationName,
+                        {
+                            shouldValidate: true,
+                        }
                     );
                 }
             } catch (error) {
@@ -201,7 +228,7 @@ export default function CreateEditMountainScreen({
         }
     };
 
-    const submitHandler = async () => {
+    const submitHandler = async data => {
         setStatus({
             type: '',
             message: '',
@@ -216,42 +243,16 @@ export default function CreateEditMountainScreen({
             return;
         }
 
-        const fields = [
-            ['name', 'Please enter a mountain name.'],
-            ['location', 'Please select a location.'],
-            ['description', 'Please enter a description.'],
-            ['elevation', 'Please enter the mountain elevation.'],
-            ['difficulty', 'Please select a difficulty.'],
-        ];
-
-        for (const [field, message] of fields) {
-            if (!values[field]?.trim()) {
-                setStatus({
-                    type: 'error',
-                    message,
-                });
-                return;
-            }
-        }
-
-        const elevation = Number(values.elevation);
-
-        if (Number.isNaN(elevation) || elevation <= 0) {
-            setStatus({
-                type: 'error',
-                message: 'Please enter a valid elevation.',
-            });
-            return;
-        }
+        const elevation = Number(data.elevation);
 
         const mountain = {
-            name: values.name.trim(),
-            location: values.location.trim(),
-            description: values.description.trim(),
+            name: data.name.trim(),
+            location: data.location.trim(),
+            description: data.description.trim(),
             latitude: coordinates.latitude,
             longitude: coordinates.longitude,
             elevation,
-            difficulty: values.difficulty,
+            difficulty: data.difficulty,
             image_url: image,
         };
 
@@ -309,198 +310,325 @@ export default function CreateEditMountainScreen({
     }
 
     return (
-        
-            <KeyboardAvoidingView
-        style={styles.container}
-        behavior="padding"
-    >
-        <ScrollView
-            contentContainerStyle={styles.content}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
+        <KeyboardAvoidingView
+            style={styles.container}
+            behavior="padding"
         >
-            <UserHeader
-                navigation={navigation}
-                title={
-                    isEdit
-                        ? 'Edit Mountain'
-                        : 'Add Mountain'
-                }
-            />
-
-            <View style={styles.form}>
-                <PhotoPicker
-                    uri={image}
-                    onChange={setImage}
-                />
-
-                <FormInput
-                    label="Mountain Name"
-                    placeholder="e.g. Rila"
-                    value={values.name}
-                    onChangeText={text =>
-                        changeHandler('name', text)
+            <ScrollView
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+            >
+                <UserHeader
+                    navigation={navigation}
+                    title={
+                        isEdit
+                            ? 'Edit Mountain'
+                            : 'Add Mountain'
                     }
                 />
 
-                <FormInput
-                    label="Description"
-                    placeholder="Describe the mountain..."
-                    multiline
-                    value={values.description}
-                    onChangeText={text =>
-                        changeHandler('description', text)
-                    }
-                />
-
-                <FormInput
-                    label="Location"
-                    placeholder="Search for a mountain or place"
-                    value={values.location}
-                    onChangeText={text =>
-                        changeHandler('location', text)
-                    }
-                />
-
-                <TouchableOpacity
-                    style={styles.currentLocationButton}
-                    onPress={useCurrentLocationHandler}
-                    activeOpacity={0.75}
-                    disabled={locationLoading}
-                >
-                    {locationLoading ? (
-                        <ActivityIndicator
-                            size="small"
-                            color="#477D91"
-                        />
-                    ) : (
-                        <Ionicons
-                            name="location-outline"
-                            size={18}
-                            color="#477D91"
-                        />
-                    )}
-
-                    <Text style={styles.currentLocationText}>
-                        {locationLoading
-                            ? 'Getting Location...'
-                            : 'Use Current Location'}
-                    </Text>
-                </TouchableOpacity>
-
-                <View style={styles.mapWrapper}>
-                    <MapComponent
-                        coordinates={coordinates}
-                        selectable
-                        onLocationSelect={setCoordinates}
+                <View style={styles.form}>
+                    <PhotoPicker
+                        uri={image}
+                        onChange={setImage}
                     />
 
-                    <View style={styles.mapHint}>
-                        <Text style={styles.mapHintText}>
-                            Tap on the map to select a location
+                    <Controller
+                        control={control}
+                        name="name"
+                        rules={requiredRules}
+                        render={({
+                            field: {
+                                onChange,
+                                onBlur,
+                                value,
+                            },
+                        }) => (
+                            <FormInput
+                                label="Mountain Name"
+                                placeholder="e.g. Rila"
+                                value={value}
+                                onChangeText={onChange}
+                                onBlur={onBlur}
+                            />
+                        )}
+                    />
+
+                    {errors.name && (
+                        <Text style={styles.errorText}>
+                            {errors.name.message}
                         </Text>
-                    </View>
-                </View>
+                    )}
 
-                <FormInput
-                    label="Elevation (m)"
-                    placeholder="e.g. 2925"
-                    keyboardType="numeric"
-                    value={values.elevation}
-                    onChangeText={text =>
-                        changeHandler('elevation', text)
-                    }
-                />
+                    <Controller
+                        control={control}
+                        name="description"
+                        rules={requiredRules}
+                        render={({
+                            field: {
+                                onChange,
+                                onBlur,
+                                value,
+                            },
+                        }) => (
+                            <FormInput
+                                label="Description"
+                                placeholder="Describe the mountain..."
+                                multiline
+                                value={value}
+                                onChangeText={onChange}
+                                onBlur={onBlur}
+                            />
+                        )}
+                    />
 
-                <Text style={styles.label}>
-                    Difficulty
-                </Text>
+                    {errors.description && (
+                        <Text style={styles.errorText}>
+                            {errors.description.message}
+                        </Text>
+                    )}
 
-                <View style={styles.difficultyRow}>
-                    {['Easy', 'Medium', 'Hard'].map(level => (
-                        <TouchableOpacity
-                            key={level}
-                            style={[
-                                styles.difficultyButton,
-                                values.difficulty === level &&
-                                    styles.difficultyButtonActive,
-                            ]}
-                            onPress={() =>
-                                changeHandler(
-                                    'difficulty',
-                                    level
-                                )
+                    <Controller
+                        control={control}
+                        name="location"
+                        rules={requiredRules}
+                        render={({
+                            field: {
+                                onChange,
+                                onBlur,
+                                value,
+                            },
+                        }) => (
+                            <FormInput
+                                label="Location"
+                                placeholder="Search for a mountain or place"
+                                value={value}
+                                onChangeText={onChange}
+                                onBlur={onBlur}
+                            />
+                        )}
+                    />
+
+                    {errors.location && (
+                        <Text style={styles.errorText}>
+                            {errors.location.message}
+                        </Text>
+                    )}
+
+                    <TouchableOpacity
+                        style={
+                            styles.currentLocationButton
+                        }
+                        onPress={
+                            useCurrentLocationHandler
+                        }
+                        activeOpacity={0.75}
+                        disabled={locationLoading}
+                    >
+                        {locationLoading ? (
+                            <ActivityIndicator
+                                size="small"
+                                color="#477D91"
+                            />
+                        ) : (
+                            <Ionicons
+                                name="location-outline"
+                                size={18}
+                                color="#477D91"
+                            />
+                        )}
+
+                        <Text
+                            style={
+                                styles.currentLocationText
                             }
-                            activeOpacity={0.75}
+                        >
+                            {locationLoading
+                                ? 'Getting Location...'
+                                : 'Use Current Location'}
+                        </Text>
+                    </TouchableOpacity>
+
+                    <View style={styles.mapWrapper}>
+                        <MapComponent
+                            coordinates={coordinates}
+                            selectable
+                            onLocationSelect={
+                                setCoordinates
+                            }
+                        />
+
+                        <View style={styles.mapHint}>
+                            <Text
+                                style={
+                                    styles.mapHintText
+                                }
+                            >
+                                Tap on the map to select a
+                                location
+                            </Text>
+                        </View>
+                    </View>
+
+                    <Controller
+                        control={control}
+                        name="elevation"
+                        rules={elevationRules}
+                        render={({
+                            field: {
+                                onChange,
+                                onBlur,
+                                value,
+                            },
+                        }) => (
+                            <FormInput
+                                label="Elevation (m)"
+                                placeholder="e.g. 2925"
+                                keyboardType="numeric"
+                                value={value}
+                                onChangeText={onChange}
+                                onBlur={onBlur}
+                            />
+                        )}
+                    />
+
+                    {errors.elevation && (
+                        <Text style={styles.errorText}>
+                            {errors.elevation.message}
+                        </Text>
+                    )}
+
+                    <Text style={styles.label}>
+                        Difficulty
+                    </Text>
+
+                    <Controller
+                        control={control}
+                        name="difficulty"
+                        rules={requiredRules}
+                        render={({
+                            field: {
+                                onChange,
+                                value,
+                            },
+                        }) => (
+                            <View
+                                style={
+                                    styles.difficultyRow
+                                }
+                            >
+                                {[
+                                    'Easy',
+                                    'Medium',
+                                    'Hard',
+                                ].map(level => (
+                                    <TouchableOpacity
+                                        key={level}
+                                        style={[
+                                            styles.difficultyButton,
+                                            value ===
+                                                level &&
+                                                styles.difficultyButtonActive,
+                                        ]}
+                                        onPress={() =>
+                                            onChange(
+                                                level
+                                            )
+                                        }
+                                        activeOpacity={
+                                            0.75
+                                        }
+                                    >
+                                        <Text
+                                            style={[
+                                                styles.difficultyText,
+                                                value ===
+                                                    level &&
+                                                    styles.difficultyTextActive,
+                                            ]}
+                                        >
+                                            {level}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
+                    />
+
+                    {errors.difficulty && (
+                        <Text style={styles.errorText}>
+                            {errors.difficulty.message}
+                        </Text>
+                    )}
+
+                    {status.message ? (
+                        <View
+                            style={[
+                                styles.statusMessage,
+                                status.type ===
+                                    'success'
+                                    ? styles.successMessage
+                                    : styles.errorMessage,
+                            ]}
                         >
                             <Text
                                 style={[
-                                    styles.difficultyText,
-                                    values.difficulty === level &&
-                                        styles.difficultyTextActive,
+                                    styles.statusText,
+                                    status.type ===
+                                        'success'
+                                        ? styles.successText
+                                        : styles.errorText,
                                 ]}
                             >
-                                {level}
+                                {status.message}
                             </Text>
-                        </TouchableOpacity>
-                    ))}
-                </View>
+                        </View>
+                    ) : null}
 
-                {status.message ? (
-                    <View
+                    <TouchableOpacity
                         style={[
-                            styles.statusMessage,
-                            status.type === 'success'
-                                ? styles.successMessage
-                                : styles.errorMessage,
+                            styles.createButton,
+                            isLoading &&
+                                styles.createButtonDisabled,
                         ]}
+                        onPress={handleSubmit(
+                            submitHandler
+                        )}
+                        activeOpacity={0.8}
+                        disabled={isLoading}
                     >
-                        <Text
-                            style={[
-                                styles.statusText,
-                                status.type === 'success'
-                                    ? styles.successText
-                                    : styles.errorText,
-                            ]}
-                        >
-                            {status.message}
-                        </Text>
-                    </View>
-                ) : null}
+                        {isLoading ? (
+                            <>
+                                <ActivityIndicator
+                                    size="small"
+                                    color="#FFFFFF"
+                                />
 
-                <TouchableOpacity
-                    style={[
-                        styles.createButton,
-                        isLoading &&
-                            styles.createButtonDisabled,
-                    ]}
-                    onPress={submitHandler}
-                    activeOpacity={0.8}
-                    disabled={isLoading}
-                >
-                    {isLoading ? (
-                        <>
-                            <ActivityIndicator
-                                size="small"
-                                color="#FFFFFF"
-                            />
-
-                            <Text style={styles.createButtonText}>
+                                <Text
+                                    style={
+                                        styles.createButtonText
+                                    }
+                                >
+                                    {isEdit
+                                        ? 'Saving...'
+                                        : 'Creating...'}
+                                </Text>
+                            </>
+                        ) : (
+                            <Text
+                                style={
+                                    styles.createButtonText
+                                }
+                            >
                                 {isEdit
-                                    ? 'Saving...'
-                                    : 'Creating...'}
+                                    ? 'Save Changes'
+                                    : 'Create Mountain'}
                             </Text>
-                        </>
-                    ) : (
-                        <Text style={styles.createButtonText}>
-                            {isEdit
-                                ? 'Save Changes'
-                                : 'Create Mountain'}
-                        </Text>
-                    )}
-                </TouchableOpacity>
-            </View>
-        </ScrollView>
+                        )}
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
         </KeyboardAvoidingView>
     );
 }
@@ -604,6 +732,13 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
     },
 
+    errorText: {
+        fontSize: 12,
+        color: '#D93636',
+        marginTop: -10,
+        marginBottom: 12,
+    },
+
     statusMessage: {
         borderRadius: 10,
         padding: 12,
@@ -626,10 +761,6 @@ const styles = StyleSheet.create({
 
     successText: {
         color: '#218739',
-    },
-
-    errorText: {
-        color: '#D93636',
     },
 
     createButton: {
