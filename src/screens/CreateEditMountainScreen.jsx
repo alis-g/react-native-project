@@ -7,6 +7,7 @@ import {
     View,
 } from 'react-native';
 
+import Ionicons from '@react-native-vector-icons/ionicons';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 
@@ -45,10 +46,9 @@ export default function CreateEditMountainScreen({
         longitude: 25.4858,
     });
 
-    const [pageLoading, setPageLoading] = useState(isEdit);
     const [isLoading, setIsLoading] = useState(false);
-    const [locationLoading, setLocationLoading] =
-        useState(false);
+    const [pageLoading, setPageLoading] = useState(isEdit);
+    const [locationLoading, setLocationLoading] = useState(false);
 
     const [status, setStatus] = useState({
         type: '',
@@ -61,10 +61,12 @@ export default function CreateEditMountainScreen({
             [name]: value,
         }));
 
-        setStatus({
-            type: '',
-            message: '',
-        });
+        if (status.type === 'error') {
+            setStatus({
+                type: '',
+                message: '',
+            });
+        }
     };
 
     useEffect(() => {
@@ -75,31 +77,26 @@ export default function CreateEditMountainScreen({
 
         const loadMountain = async () => {
             try {
-                const mountain =
-                    await mountainsApi.getOne(
-                        mountainId,
-                        auth.access_token
-                    );
+                const mountain = await mountainsApi.getOne(
+                    mountainId,
+                    auth.access_token
+                );
 
                 if (!mountain) {
                     setStatus({
                         type: 'error',
-                        message:
-                            'Mountain could not be found.',
+                        message: 'Mountain could not be found.',
                     });
-
                     return;
                 }
 
                 setValues({
                     name: mountain.name ?? '',
                     location: mountain.location ?? '',
-                    description:
-                        mountain.description ?? '',
+                    description: mountain.description ?? '',
                     elevation:
                         mountain.elevation?.toString() ?? '',
-                    difficulty:
-                        mountain.difficulty ?? '',
+                    difficulty: mountain.difficulty ?? '',
                 });
 
                 setImage(mountain.image_url ?? null);
@@ -109,24 +106,19 @@ export default function CreateEditMountainScreen({
                     mountain.longitude != null
                 ) {
                     setCoordinates({
-                        latitude: Number(
-                            mountain.latitude
-                        ),
-                        longitude: Number(
-                            mountain.longitude
-                        ),
+                        latitude: Number(mountain.latitude),
+                        longitude: Number(mountain.longitude),
                     });
                 }
             } catch (error) {
-                console.log(
-                    'FAILED TO FETCH MOUNTAIN:',
+                console.error(
+                    'Failed to fetch mountain:',
                     getErrorMessage(error)
                 );
 
                 setStatus({
                     type: 'error',
-                    message:
-                        'Unable to load mountain information.',
+                    message: 'Unable to load mountain information.',
                 });
             } finally {
                 setPageLoading(false);
@@ -134,36 +126,34 @@ export default function CreateEditMountainScreen({
         };
 
         loadMountain();
-    }, [
-        isEdit,
-        mountainId,
-        auth?.access_token,
-    ]);
+    }, [isEdit, mountainId, auth?.access_token]);
 
     const useCurrentLocationHandler = async () => {
+        setStatus({
+            type: '',
+            message: '',
+        });
+
         setLocationLoading(true);
 
         try {
-            const { status: permissionStatus } =
+            const { status } =
                 await Location.requestForegroundPermissionsAsync();
 
-            if (permissionStatus !== 'granted') {
+            if (status !== 'granted') {
                 setStatus({
                     type: 'error',
                     message:
-                        'Location permission is required.',
+                        'Permission to access your location is required.',
                 });
-
                 return;
             }
 
             const currentLocation =
                 await Location.getCurrentPositionAsync({});
 
-            const {
-                latitude,
-                longitude,
-            } = currentLocation.coords;
+            const { latitude, longitude } =
+                currentLocation.coords;
 
             setCoordinates({
                 latitude,
@@ -195,22 +185,11 @@ export default function CreateEditMountainScreen({
                 }
             } catch (error) {
                 console.log(
-                    'REVERSE GEOCODING FAILED:',
+                    'Reverse geocoding failed:',
                     error
                 );
             }
-
-            setStatus({
-                type: 'success',
-                message:
-                    'Current location selected successfully.',
-            });
         } catch (error) {
-            console.log(
-                'LOCATION ERROR:',
-                error
-            );
-
             setStatus({
                 type: 'error',
                 message:
@@ -233,31 +212,15 @@ export default function CreateEditMountainScreen({
                 message:
                     'You need to be logged in to save a mountain.',
             });
-
             return;
         }
 
         const fields = [
-            [
-                'name',
-                'Please enter a mountain name.',
-            ],
-            [
-                'location',
-                'Please select a location.',
-            ],
-            [
-                'description',
-                'Please enter a description.',
-            ],
-            [
-                'elevation',
-                'Please enter the mountain elevation.',
-            ],
-            [
-                'difficulty',
-                'Please select a difficulty.',
-            ],
+            ['name', 'Please enter a mountain name.'],
+            ['location', 'Please select a location.'],
+            ['description', 'Please enter a description.'],
+            ['elevation', 'Please enter the mountain elevation.'],
+            ['difficulty', 'Please select a difficulty.'],
         ];
 
         for (const [field, message] of fields) {
@@ -266,33 +229,24 @@ export default function CreateEditMountainScreen({
                     type: 'error',
                     message,
                 });
-
                 return;
             }
         }
 
-        const elevation = Number(
-            values.elevation
-        );
+        const elevation = Number(values.elevation);
 
-        if (
-            Number.isNaN(elevation) ||
-            elevation <= 0
-        ) {
+        if (Number.isNaN(elevation) || elevation <= 0) {
             setStatus({
                 type: 'error',
-                message:
-                    'Please enter a valid elevation.',
+                message: 'Please enter a valid elevation.',
             });
-
             return;
         }
 
         const mountain = {
             name: values.name.trim(),
             location: values.location.trim(),
-            description:
-                values.description.trim(),
+            description: values.description.trim(),
             latitude: coordinates.latitude,
             longitude: coordinates.longitude,
             elevation,
@@ -321,35 +275,28 @@ export default function CreateEditMountainScreen({
             setStatus({
                 type: 'success',
                 message: isEdit
-                    ? 'Mountain updated successfully.'
-                    : 'Mountain created successfully.',
+                    ? 'Mountain updated successfully!'
+                    : 'Mountain created successfully!',
             });
 
             setTimeout(() => {
                 if (isEdit) {
-                    navigation.navigate(
-                        'Details',
-                        {
-                            mountainId,
-                        }
-                    );
+                    navigation.navigate('Details', {
+                        mountainId,
+                    });
                 } else {
-                    navigation.navigate(
-                        'AllMountains'
-                    );
+                    navigation.navigate('AllMountains');
                 }
             }, 800);
         } catch (error) {
-            console.log(
-                'FAILED TO SAVE MOUNTAIN:',
-                error?.response?.data ||
-                error
+            console.error(
+                'Failed to save mountain:',
+                error?.response?.data || error
             );
 
             setStatus({
                 type: 'error',
-                message:
-                    getErrorMessage(error),
+                message: getErrorMessage(error),
             });
         } finally {
             setIsLoading(false);
@@ -365,125 +312,99 @@ export default function CreateEditMountainScreen({
             style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
         >
             <UserHeader
                 navigation={navigation}
                 title={
                     isEdit
                         ? 'Edit Mountain'
-                        : 'Create Mountain'
+                        : 'Add Mountain'
                 }
             />
 
             <View style={styles.form}>
                 <PhotoPicker
-                    image={image}
-                    setImage={setImage}
+                    uri={image}
+                    onChange={setImage}
                 />
 
                 <FormInput
-                    label="Mountain name"
+                    label="Mountain Name"
+                    placeholder="e.g. Rila"
                     value={values.name}
-                    onChangeText={value =>
-                        changeHandler(
-                            'name',
-                            value
-                        )
+                    onChangeText={text =>
+                        changeHandler('name', text)
                     }
-                    placeholder="Enter mountain name"
                 />
 
                 <FormInput
                     label="Description"
-                    value={values.description}
-                    onChangeText={value =>
-                        changeHandler(
-                            'description',
-                            value
-                        )
-                    }
-                    placeholder="Describe the mountain"
+                    placeholder="Describe the mountain..."
                     multiline
+                    value={values.description}
+                    onChangeText={text =>
+                        changeHandler('description', text)
+                    }
                 />
 
                 <FormInput
                     label="Location"
+                    placeholder="Search for a mountain or place"
                     value={values.location}
-                    onChangeText={value =>
-                        changeHandler(
-                            'location',
-                            value
-                        )
+                    onChangeText={text =>
+                        changeHandler('location', text)
                     }
-                    placeholder="Select a location"
                 />
 
                 <TouchableOpacity
-                    style={[
-                        styles.currentLocationButton,
-                        locationLoading &&
-                            styles.buttonDisabled,
-                    ]}
-                    onPress={
-                        useCurrentLocationHandler
-                    }
-                    disabled={
-                        locationLoading ||
-                        isLoading
-                    }
-                    activeOpacity={0.8}
+                    style={styles.currentLocationButton}
+                    onPress={useCurrentLocationHandler}
+                    activeOpacity={0.75}
+                    disabled={locationLoading}
                 >
                     {locationLoading ? (
-                        <>
-                            <ActivityIndicator
-                                size="small"
-                                color="#477D91"
-                            />
-
-                            <Text
-                                style={
-                                    styles.currentLocationText
-                                }
-                            >
-                                Getting location...
-                            </Text>
-                        </>
+                        <ActivityIndicator
+                            size="small"
+                            color="#477D91"
+                        />
                     ) : (
-                        <Text
-                            style={
-                                styles.currentLocationText
-                            }
-                        >
-                            Use Current Location
-                        </Text>
+                        <Ionicons
+                            name="location-outline"
+                            size={18}
+                            color="#477D91"
+                        />
                     )}
+
+                    <Text style={styles.currentLocationText}>
+                        {locationLoading
+                            ? 'Getting Location...'
+                            : 'Use Current Location'}
+                    </Text>
                 </TouchableOpacity>
 
                 <View style={styles.mapWrapper}>
                     <MapComponent
                         coordinates={coordinates}
                         selectable
-                        onLocationSelect={
-                            setCoordinates
-                        }
+                        onLocationSelect={setCoordinates}
                     />
 
-                    <Text style={styles.mapHintText}>
-                        Tap on the map to select a location.
-                    </Text>
+                    <View style={styles.mapHint}>
+                        <Text style={styles.mapHintText}>
+                            Tap on the map to select a location
+                        </Text>
+                    </View>
                 </View>
 
                 <FormInput
-                    label="Elevation"
-                    value={values.elevation}
-                    onChangeText={value =>
-                        changeHandler(
-                            'elevation',
-                            value
-                        )
-                    }
-                    placeholder="Enter elevation in meters"
+                    label="Elevation (m)"
+                    placeholder="e.g. 2925"
                     keyboardType="numeric"
+                    value={values.elevation}
+                    onChangeText={text =>
+                        changeHandler('elevation', text)
+                    }
                 />
 
                 <Text style={styles.label}>
@@ -491,17 +412,12 @@ export default function CreateEditMountainScreen({
                 </Text>
 
                 <View style={styles.difficultyRow}>
-                    {[
-                        'Easy',
-                        'Moderate',
-                        'Hard',
-                    ].map(level => (
+                    {['Easy', 'Medium', 'Hard'].map(level => (
                         <TouchableOpacity
                             key={level}
                             style={[
                                 styles.difficultyButton,
-                                values.difficulty ===
-                                    level &&
+                                values.difficulty === level &&
                                     styles.difficultyButtonActive,
                             ]}
                             onPress={() =>
@@ -510,13 +426,12 @@ export default function CreateEditMountainScreen({
                                     level
                                 )
                             }
-                            activeOpacity={0.8}
+                            activeOpacity={0.75}
                         >
                             <Text
                                 style={[
                                     styles.difficultyText,
-                                    values.difficulty ===
-                                        level &&
+                                    values.difficulty === level &&
                                         styles.difficultyTextActive,
                                 ]}
                             >
@@ -530,8 +445,7 @@ export default function CreateEditMountainScreen({
                     <View
                         style={[
                             styles.statusMessage,
-                            status.type ===
-                                'success'
+                            status.type === 'success'
                                 ? styles.successMessage
                                 : styles.errorMessage,
                         ]}
@@ -539,8 +453,7 @@ export default function CreateEditMountainScreen({
                         <Text
                             style={[
                                 styles.statusText,
-                                status.type ===
-                                    'success'
+                                status.type === 'success'
                                     ? styles.successText
                                     : styles.errorText,
                             ]}
@@ -567,22 +480,14 @@ export default function CreateEditMountainScreen({
                                 color="#FFFFFF"
                             />
 
-                            <Text
-                                style={
-                                    styles.createButtonText
-                                }
-                            >
+                            <Text style={styles.createButtonText}>
                                 {isEdit
                                     ? 'Saving...'
                                     : 'Creating...'}
                             </Text>
                         </>
                     ) : (
-                        <Text
-                            style={
-                                styles.createButtonText
-                            }
-                        >
+                        <Text style={styles.createButtonText}>
                             {isEdit
                                 ? 'Save Changes'
                                 : 'Create Mountain'}
@@ -616,74 +521,81 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 13,
         fontWeight: '700',
-        color: '#26343A',
+        color: '#35434A',
         marginBottom: 8,
+        marginTop: 15,
     },
 
     currentLocationButton: {
-        height: 46,
+        height: 44,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#B9CED6',
-        backgroundColor: '#F5FAFC',
+        borderColor: '#D5E2E6',
+        backgroundColor: '#F3F8FA',
+        flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        flexDirection: 'row',
-        gap: 8,
-        marginTop: 4,
-        marginBottom: 18,
+        marginBottom: 12,
     },
 
     currentLocationText: {
-        color: '#477D91',
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: '700',
-    },
-
-    buttonDisabled: {
-        opacity: 0.6,
+        color: '#477D91',
+        marginLeft: 7,
     },
 
     mapWrapper: {
-        marginBottom: 20,
+        position: 'relative',
+    },
+
+    mapHint: {
+        position: 'absolute',
+        bottom: 42,
+        left: 10,
+        right: 10,
+        backgroundColor: 'rgba(255,255,255,0.92)',
+        borderRadius: 9,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        alignItems: 'center',
     },
 
     mapHintText: {
-        fontSize: 12,
-        color: '#8A989E',
-        marginTop: 8,
+        fontSize: 11,
+        fontWeight: '600',
+        color: '#59666C',
     },
 
     difficultyRow: {
         flexDirection: 'row',
-        gap: 8,
-        marginBottom: 4,
+        gap: 10,
     },
 
     difficultyButton: {
         flex: 1,
-        height: 44,
+        height: 45,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#DDE5E8',
+        borderColor: '#D7E1E5',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: '#FAFCFC',
     },
 
     difficultyButtonActive: {
-        backgroundColor: '#E6F0F3',
+        backgroundColor: '#477D91',
         borderColor: '#477D91',
     },
 
     difficultyText: {
         fontSize: 13,
-        fontWeight: '700',
-        color: '#71818A',
+        fontWeight: '600',
+        color: '#59666C',
     },
 
     difficultyTextActive: {
-        color: '#477D91',
+        color: '#FFFFFF',
     },
 
     statusMessage: {
@@ -721,17 +633,17 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
-        gap: 9,
-        marginTop: 20,
+        marginTop: 28,
     },
 
     createButtonDisabled: {
-        opacity: 0.65,
+        opacity: 0.6,
     },
 
     createButtonText: {
         color: '#FFFFFF',
-        fontSize: 15,
+        fontSize: 16,
         fontWeight: '700',
+        marginLeft: 8,
     },
 });
