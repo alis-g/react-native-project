@@ -1,5 +1,6 @@
 import {
     ActivityIndicator,
+    KeyboardAvoidingView,
     ScrollView,
     StyleSheet,
     Text,
@@ -308,8 +309,12 @@ export default function CreateEditMountainScreen({
     }
 
     return (
+        
+            <KeyboardAvoidingView
+        style={styles.container}
+        behavior="padding"
+    >
         <ScrollView
-            style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -496,6 +501,7 @@ export default function CreateEditMountainScreen({
                 </TouchableOpacity>
             </View>
         </ScrollView>
+        </KeyboardAvoidingView>
     );
 }
 

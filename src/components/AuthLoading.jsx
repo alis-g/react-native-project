@@ -13,7 +13,7 @@ export default function AuthLoading() {
             </View>
 
             <Text style={styles.title}>
-                Beyond All
+                Above All
             </Text>
 
             <ActivityIndicator
