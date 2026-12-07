@@ -99,7 +99,6 @@ export const saveImage = async (file, fileName, userId, accessToken) => {
         }
     );
 
-    console.log(result);
 
     const publicUrl =
         `${storage.defaults.baseURL}/public/mountains-images/${userId}/${fileName}`;

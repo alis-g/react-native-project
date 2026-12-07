@@ -7,8 +7,10 @@ import {
     RefreshControl,
 } from 'react-native';
 
-import { useState } from 'react';
-import * as Location from 'expo-location';
+import {
+    useMemo,
+    useState,
+} from 'react';
 
 import MapComponent from '../components/MapComponent';
 import UserHeader from '../components/UserHeader';
@@ -18,6 +20,7 @@ import Loading from '../components/Loading';
 
 import useMountains from '../hooks/useMountains';
 import useFavorites from '../hooks/useFavorites';
+import useAuth from '../contexts/auth-context/useAuth';
 
 export default function HomeScreen({ navigation }) {
     const {
@@ -31,16 +34,46 @@ export default function HomeScreen({ navigation }) {
         toggleFavorite,
     } = useFavorites();
 
-    const [location, setLocation] = useState(null);
-    const [refreshing, setRefreshing] = useState(false);
+    const {
+        user,
+    } = useAuth();
+
+    const [refreshing, setRefreshing] =
+        useState(false);
 
     const handleRefresh = async () => {
         setRefreshing(true);
 
-        await refresh();
-
-        setRefreshing(false);
+        try {
+            await refresh();
+        } finally {
+            setRefreshing(false);
+        }
     };
+
+    const recommendedMountains = useMemo(() => {
+        const shuffled = [...mountains];
+
+        for (
+            let i = shuffled.length - 1;
+            i > 0;
+            i--
+        ) {
+            const j = Math.floor(
+                Math.random() * (i + 1)
+            );
+
+            [
+                shuffled[i],
+                shuffled[j],
+            ] = [
+                shuffled[j],
+                shuffled[i],
+            ];
+        }
+
+        return shuffled.slice(0, 3);
+    }, [mountains]);
 
     return (
         <ScrollView
@@ -124,18 +157,21 @@ export default function HomeScreen({ navigation }) {
             {loading ? (
                 <Loading />
             ) : (
-                mountains
-                    .slice(0, 3)
-                    .map(mountain => {
+                recommendedMountains.map(
+                    mountain => {
                         const isFavorite =
                             favoriteIds.includes(
                                 mountain.id
                             );
 
+                        const isOwner =
+                            mountain.user_id ===
+                            user?.id;
+
                         return (
                             <SwipeableCard
                                 key={mountain.id}
-                                isOwner={false}
+                                isOwner={isOwner}
                                 isFavorite={
                                     isFavorite
                                 }
@@ -150,7 +186,8 @@ export default function HomeScreen({ navigation }) {
                                 />
                             </SwipeableCard>
                         );
-                    })
+                    }
+                )
             )}
 
             <View style={styles.bottomSpace} />

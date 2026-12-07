@@ -5,7 +5,12 @@ import {
     StyleSheet,
 } from 'react-native';
 
-import { useCallback } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
+
 import { useFocusEffect } from '@react-navigation/native';
 
 import useAuth from '../contexts/auth-context/useAuth';
@@ -20,7 +25,9 @@ import useMountains from '../hooks/useMountains';
 import useFavorites from '../hooks/useFavorites';
 import useMountainActions from '../hooks/useMountainsActions';
 
-export default function AllMountainsScreen({ navigation }) {
+export default function AllMountainsScreen({
+    navigation,
+}) {
     const { user } = useAuth();
 
     const {
@@ -42,22 +49,53 @@ export default function AllMountainsScreen({ navigation }) {
         toggleFavorite,
     } = useFavorites();
 
+    const [search, setSearch] = useState('');
+
     useFocusEffect(
         useCallback(() => {
             loadMountains();
         }, [loadMountains])
     );
 
-    const sortedMountains = [...mountains].sort(
-        (a, b) =>
-            new Date(b.created_at) -
-            new Date(a.created_at)
-    );
+    const sortedMountains = useMemo(() => {
+        return [...mountains].sort(
+            (a, b) =>
+                new Date(b.created_at) -
+                new Date(a.created_at)
+        );
+    }, [mountains]);
+
+    const filteredMountains = useMemo(() => {
+        const query = search.trim().toLowerCase();
+
+        if (!query) {
+            return sortedMountains;
+        }
+
+        return sortedMountains.filter(
+            mountain => {
+                const name =
+                    mountain.name
+                        ?.toLowerCase() || '';
+
+                const location =
+                    mountain.location
+                        ?.toLowerCase() || '';
+
+                return (
+                    name.includes(query) ||
+                    location.includes(query)
+                );
+            }
+        );
+    }, [sortedMountains, search]);
 
     return (
         <RefreshableScrollView
             style={styles.container}
-            contentContainerStyle={styles.content}
+            contentContainerStyle={
+                styles.content
+            }
             showsVerticalScrollIndicator={false}
             onRefresh={refresh}
             refreshing={refreshing}
@@ -67,7 +105,9 @@ export default function AllMountainsScreen({ navigation }) {
                 title="Mountains"
             />
 
-            <View style={styles.searchContainer}>
+            <View
+                style={styles.searchContainer}
+            >
                 <Text style={styles.searchIcon}>
                     ⌕
                 </Text>
@@ -76,61 +116,104 @@ export default function AllMountainsScreen({ navigation }) {
                     style={styles.searchInput}
                     placeholder="Search mountains..."
                     placeholderTextColor="#8295A8"
+                    value={search}
+                    onChangeText={setSearch}
+                    autoCapitalize="none"
+                    autoCorrect={false}
                 />
             </View>
 
-            <View style={styles.resultsHeader}>
-                <Text style={styles.resultsTitle}>
+            <View
+                style={styles.resultsHeader}
+            >
+                <Text
+                    style={styles.resultsTitle}
+                >
                     All mountains
                 </Text>
 
-                <Text style={styles.resultsCount}>
-                    {mountains.length}
+                <Text
+                    style={styles.resultsCount}
+                >
+                    {filteredMountains.length}
                 </Text>
             </View>
 
             {loading ? (
                 <Loading />
+            ) : filteredMountains.length === 0 ? (
+                <View
+                    style={styles.emptyContainer}
+                >
+                    <Text
+                        style={styles.emptyIcon}
+                    >
+                        🔍
+                    </Text>
+
+                    <Text
+                        style={styles.emptyTitle}
+                    >
+                        No mountains found
+                    </Text>
+
+                    <Text
+                        style={styles.emptyText}
+                    >
+                        Try searching for a
+                        different mountain or
+                        location.
+                    </Text>
+                </View>
             ) : (
-                sortedMountains.map(mountain => {
-                    const isOwner =
-                        mountain.user_id === user?.id;
+                filteredMountains.map(
+                    mountain => {
+                        const isOwner =
+                            mountain.user_id ===
+                            user?.id;
 
-                    const isFavorite =
-                        favoriteIds.includes(mountain.id);
+                        const isFavorite =
+                            favoriteIds.includes(
+                                mountain.id
+                            );
 
-                    return (
-                        <SwipeableCard
-                            key={mountain.id}
-                            isOwner={isOwner}
-                            isFavorite={isFavorite}
-                            onEdit={() =>
-                                editMountain(
-                                    navigation,
-                                    mountain.id
-                                )
-                            }
-                            onDelete={() =>
-                                deleteMountain(
-                                    mountain.id,
-                                    () =>
-                                        removeMountain(
-                                            mountain.id
-                                        )
-                                )
-                            }
-                            onFavorite={() =>
-                                toggleFavorite(
-                                    mountain.id
-                                )
-                            }
-                        >
-                            <MountainCard
-                                {...mountain}
-                            />
-                        </SwipeableCard>
-                    );
-                })
+                        return (
+                            <SwipeableCard
+                                key={mountain.id}
+                                isOwner={
+                                    isOwner
+                                }
+                                isFavorite={
+                                    isFavorite
+                                }
+                                onEdit={() =>
+                                    editMountain(
+                                        navigation,
+                                        mountain.id
+                                    )
+                                }
+                                onDelete={() =>
+                                    deleteMountain(
+                                        mountain.id,
+                                        () =>
+                                            removeMountain(
+                                                mountain.id
+                                            )
+                                    )
+                                }
+                                onFavorite={() =>
+                                    toggleFavorite(
+                                        mountain.id
+                                    )
+                                }
+                            >
+                                <MountainCard
+                                    {...mountain}
+                                />
+                            </SwipeableCard>
+                        );
+                    }
+                )
             )}
         </RefreshableScrollView>
     );
@@ -196,5 +279,31 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         textAlign: 'center',
         textAlignVertical: 'center',
+    },
+
+    emptyContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 55,
+        paddingHorizontal: 25,
+    },
+
+    emptyIcon: {
+        fontSize: 38,
+        marginBottom: 12,
+    },
+
+    emptyTitle: {
+        fontSize: 18,
+        fontWeight: '800',
+        color: '#183B5B',
+        marginBottom: 6,
+    },
+
+    emptyText: {
+        fontSize: 13,
+        color: '#71859A',
+        textAlign: 'center',
+        lineHeight: 19,
     },
 });
