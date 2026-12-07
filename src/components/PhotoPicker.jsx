@@ -1,4 +1,3 @@
-
 import {
     Alert,
     Image,
@@ -9,7 +8,10 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
-export default function PhotoPicker({ uri, onChange }) {
+export default function PhotoPicker({
+    uri,
+    onChange,
+}) {
     const chooseFromGallery = async () => {
         const permissionResult =
             await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -22,20 +24,73 @@ export default function PhotoPicker({ uri, onChange }) {
             return;
         }
 
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            quality: 1,
-        });
+        const result =
+            await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                quality: 1,
+            });
 
         if (result.canceled) {
             return;
         }
 
-        const selectedUri = result.assets?.[0]?.uri;
+        const selectedUri =
+            result.assets?.[0]?.uri;
 
         if (selectedUri) {
             onChange(selectedUri);
         }
+    };
+
+    const takePhoto = async () => {
+        const permissionResult =
+            await ImagePicker.requestCameraPermissionsAsync();
+
+        if (!permissionResult.granted) {
+            Alert.alert(
+                'Permission required',
+                'Permission to access the camera is required.'
+            );
+            return;
+        }
+
+        const result =
+            await ImagePicker.launchCameraAsync({
+                mediaTypes: ['images'],
+                quality: 1,
+            });
+
+        if (result.canceled) {
+            return;
+        }
+
+        const selectedUri =
+            result.assets?.[0]?.uri;
+
+        if (selectedUri) {
+            onChange(selectedUri);
+        }
+    };
+
+    const showPhotoOptions = () => {
+        Alert.alert(
+            'Add Mountain Photo',
+            'Choose how you want to add the photo.',
+            [
+                {
+                    text: 'Take Photo',
+                    onPress: takePhoto,
+                },
+                {
+                    text: 'Choose from Gallery',
+                    onPress: chooseFromGallery,
+                },
+                {
+                    text: 'Cancel',
+                    style: 'cancel',
+                },
+            ]
+        );
     };
 
     return (
@@ -54,41 +109,96 @@ export default function PhotoPicker({ uri, onChange }) {
 
                         <TouchableOpacity
                             style={styles.changeButton}
-                            onPress={chooseFromGallery}
+                            onPress={showPhotoOptions}
                             activeOpacity={0.8}
                         >
-                            <Text style={styles.changeButtonText}>
+                            <Text
+                                style={
+                                    styles.changeButtonText
+                                }
+                            >
                                 Change Photo
                             </Text>
                         </TouchableOpacity>
                     </>
                 ) : (
                     <>
-                        <Text style={styles.photoIcon}>
+                        <Text
+                            style={styles.photoIcon}
+                        >
                             🏔️
                         </Text>
 
-                        <Text style={styles.photoTitle}>
+                        <Text
+                            style={styles.photoTitle}
+                        >
                             Add a mountain photo
                         </Text>
 
-                        <Text style={styles.photoSubtitle}>
-                            Choose a photo that shows the mountain
+                        <Text
+                            style={
+                                styles.photoSubtitle
+                            }
+                        >
+                            Choose a photo or take
+                            one with your camera
                         </Text>
 
-                        <TouchableOpacity
-                            style={styles.photoButton}
-                            onPress={chooseFromGallery}
-                            activeOpacity={0.75}
+                        <View
+                            style={
+                                styles.buttonsRow
+                            }
                         >
-                            <Text style={styles.photoButtonIcon}>
-                                🖼️
-                            </Text>
+                            <TouchableOpacity
+                                style={
+                                    styles.photoButton
+                                }
+                                onPress={
+                                    chooseFromGallery
+                                }
+                                activeOpacity={0.75}
+                            >
+                                <Text
+                                    style={
+                                        styles.photoButtonIcon
+                                    }
+                                >
+                                    🖼️
+                                </Text>
 
-                            <Text style={styles.photoButtonText}>
-                                Choose from Gallery
-                            </Text>
-                        </TouchableOpacity>
+                                <Text
+                                    style={
+                                        styles.photoButtonText
+                                    }
+                                >
+                                    Gallery
+                                </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={
+                                    styles.photoButton
+                                }
+                                onPress={takePhoto}
+                                activeOpacity={0.75}
+                            >
+                                <Text
+                                    style={
+                                        styles.photoButtonIcon
+                                    }
+                                >
+                                    📷
+                                </Text>
+
+                                <Text
+                                    style={
+                                        styles.photoButtonText
+                                    }
+                                >
+                                    Camera
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
                     </>
                 )}
             </View>
@@ -143,17 +253,23 @@ const styles = StyleSheet.create({
         color: '#71818A',
         marginTop: 5,
         textAlign: 'center',
+        paddingHorizontal: 15,
+    },
+
+    buttonsRow: {
+        flexDirection: 'row',
+        gap: 10,
+        marginTop: 15,
     },
 
     photoButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: 18,
+        paddingHorizontal: 16,
         height: 40,
         borderRadius: 10,
         backgroundColor: '#E6F0F3',
-        marginTop: 15,
     },
 
     photoButtonIcon: {
@@ -171,7 +287,8 @@ const styles = StyleSheet.create({
         position: 'absolute',
         bottom: 10,
         right: 10,
-        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+        backgroundColor:
+            'rgba(0, 0, 0, 0.65)',
         paddingHorizontal: 14,
         paddingVertical: 8,
         borderRadius: 10,
