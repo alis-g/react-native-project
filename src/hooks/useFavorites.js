@@ -9,6 +9,7 @@ export default function useFavorites() {
     const [loading, setLoading] = useState(true);
 
     const loadFavorites = useCallback(async () => {
+        
         if (!user?.id) {
             setFavoriteIds([]);
             setLoading(false);
@@ -16,7 +17,7 @@ export default function useFavorites() {
         }
 
         try {
-            const data = await favoritesApi.getAll();
+            const data = await favoritesApi.getAll(user.id);
 
             const ids = data.map(
                 favorite => favorite.mountain_id

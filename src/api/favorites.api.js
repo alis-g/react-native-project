@@ -1,7 +1,12 @@
 import api from "./api";
 
-export async function getAll() {
-    const response = await api.get('/favorites');
+export async function getAll(userId) {
+    const response = await api.get('/favorites', {
+        params: {
+            user_id: `eq.${userId}`,
+        },
+    });
+
     return response.data;
 }
 
