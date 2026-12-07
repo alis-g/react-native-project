@@ -169,21 +169,23 @@ export default function MountainDetailsScreen({
 
                     <View style={styles.overlay} />
 
-                    <TouchableOpacity
-                        style={styles.favoriteButton}
-                        onPress={favoriteHandler}
-                        activeOpacity={0.8}
-                    >
-                        <Ionicons
-                            name={
-                                isFavorite
-                                    ? 'heart'
-                                    : 'heart-outline'
-                            }
-                            size={25}
-                            color="#477D91"
-                        />
-                    </TouchableOpacity>
+                    {!isOwner && (
+                        <TouchableOpacity
+                            style={styles.favoriteButton}
+                            onPress={favoriteHandler}
+                            activeOpacity={0.8}
+                        >
+                            <Ionicons
+                                name={
+                                    isFavorite
+                                        ? 'heart'
+                                        : 'heart-outline'
+                                }
+                                size={25}
+                                color="#477D91"
+                            />
+                        </TouchableOpacity>
+                    )}
 
                     <View style={styles.heroContent}>
                         <Text style={styles.title}>
