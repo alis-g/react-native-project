@@ -18,30 +18,20 @@ export default function FormInput({
                 {label}
             </Text>
 
-            <View
-                style={[
-                    styles.inputWrapper,
-                    inputProps.multiline && styles.multilineWrapper,
-                ]}
-            >
-                {icon && (
-                    <Pressable
-                        onPress={onAction}
-                        disabled={!onAction}
-                    >
-                        <Text style={styles.icon}>
-                            {icon}
-                        </Text>
-                    </Pressable>
-                )}
+            <View style={styles.inputWrapper}>
+                <Pressable
+                    onPress={onAction}
+                    disabled={!onAction}
+                >
+                    <Text style={styles.icon}>
+                        {icon}
+                    </Text>
+                </Pressable>
 
                 <TextInput
-                    {...inputProps}
-                    style={[
-                        styles.input,
-                        inputProps.multiline && styles.multilineInput,
-                    ]}
+                    style={styles.input}
                     placeholderTextColor="#8B9AAF"
+                    {...inputProps}
                 />
             </View>
         </View>
@@ -71,12 +61,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
     },
 
-    multilineWrapper: {
-        height: 120,
-        alignItems: 'flex-start',
-        paddingTop: 14,
-    },
-
     icon: {
         fontSize: 16,
         marginRight: 10,
@@ -87,9 +71,5 @@ const styles = StyleSheet.create({
         paddingVertical: 0,
         fontSize: 15,
         color: '#183B5B',
-    },
-
-    multilineInput: {
-        textAlignVertical: 'top',
     },
 });

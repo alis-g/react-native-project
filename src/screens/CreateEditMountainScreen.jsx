@@ -9,8 +9,8 @@ import {
 } from 'react-native';
 
 import Ionicons from '@react-native-vector-icons/ionicons';
-import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
     Controller,
     useForm,
@@ -30,26 +30,30 @@ import UserHeader from '../components/UserHeader';
 import Loading from '../components/Loading';
 
 import useAuth from '../contexts/auth-context/useAuth';
+import useMountainLocation from '../hooks/useMountainLocation';
+
+const EMPTY_FORM = {
+    name: '',
+    location: '',
+    description: '',
+    elevation: '',
+    difficulty: '',
+};
 
 export default function CreateEditMountainScreen({
     navigation,
     route,
 }) {
-    const isEdit = !!route?.params?.isEdit;
-    const mountainId = route?.params?.mountainId;
+    const isEdit = route?.params?.isEdit === true;
+    const mountainId = route?.params?.mountainId ?? null;
 
     const { user, auth } = useAuth();
 
     const [image, setImage] = useState(null);
 
-    const [coordinates, setCoordinates] = useState({
-        latitude: 42.7339,
-        longitude: 25.4858,
-    });
-
     const [isLoading, setIsLoading] = useState(false);
-    const [pageLoading, setPageLoading] = useState(isEdit);
-    const [locationLoading, setLocationLoading] = useState(false);
+    const [pageLoading, setPageLoading] =
+        useState(isEdit);
 
     const [status, setStatus] = useState({
         type: '',
@@ -60,59 +64,110 @@ export default function CreateEditMountainScreen({
         control,
         handleSubmit,
         setValue,
+        reset,
         formState: { errors },
     } = useForm({
-        defaultValues: {
-            name: '',
-            location: '',
-            description: '',
-            elevation: '',
-            difficulty: '',
-        },
+        defaultValues: EMPTY_FORM,
     });
 
+    const {
+        coordinates,
+        locationLoading,
+        handleMapLocationSelect,
+        handleCurrentLocation,
+        setLocationCoordinates,
+        resetLocation,
+    } = useMountainLocation(location => {
+        setValue('location', location, {
+            shouldValidate: true,
+        });
+    });
+
+    /*
+     * CREATE MODE
+     *
+     * AddMountain is a bottom-tab screen,
+     * so it stays mounted.
+     *
+     * Every time we return to it,
+     * clear the previous form.
+     */
+    useFocusEffect(
+        useCallback(() => {
+            if (isEdit) {
+                return;
+            }
+
+            reset(EMPTY_FORM);
+
+            setImage(null);
+
+            resetLocation();
+
+            setStatus({
+                type: '',
+                message: '',
+            });
+
+            setIsLoading(false);
+            setPageLoading(false);
+        }, [isEdit, reset, resetLocation])
+    );
+
+    /*
+     * EDIT MODE
+     *
+     * Load the selected mountain.
+     */
     useEffect(() => {
         if (!isEdit || !mountainId || !auth?.access_token) {
-            setPageLoading(false);
+            if (!isEdit) {
+                setPageLoading(false);
+            }
+
             return;
         }
 
+        let cancelled = false;
+
         const loadMountain = async () => {
+            setPageLoading(true);
+
+            setStatus({
+                type: '',
+                message: '',
+            });
+
             try {
                 const mountain = await mountainsApi.getOne(
                     mountainId,
                     auth.access_token
                 );
 
-                if (!mountain) {
-                    setStatus({
-                        type: 'error',
-                        message: 'Mountain could not be found.',
-                    });
+                if (cancelled) {
                     return;
                 }
 
-                setValue('name', mountain.name ?? '');
+                if (!mountain) {
+                    setStatus({
+                        type: 'error',
+                        message:
+                            'Mountain could not be found.',
+                    });
 
-                setValue(
-                    'location',
-                    mountain.location ?? ''
-                );
+                    return;
+                }
 
-                setValue(
-                    'description',
-                    mountain.description ?? ''
-                );
-
-                setValue(
-                    'elevation',
-                    mountain.elevation?.toString() ?? ''
-                );
-
-                setValue(
-                    'difficulty',
-                    mountain.difficulty ?? ''
-                );
+                reset({
+                    name: mountain.name ?? '',
+                    location: mountain.location ?? '',
+                    description:
+                        mountain.description ?? '',
+                    elevation:
+                        mountain.elevation?.toString() ?? '',
+                    difficulty:
+                        mountain.difficulty ?? '',
+                });
 
                 setImage(mountain.image_url ?? null);
 
@@ -120,16 +175,16 @@ export default function CreateEditMountainScreen({
                     mountain.latitude != null &&
                     mountain.longitude != null
                 ) {
-                    setCoordinates({
-                        latitude: Number(
-                            mountain.latitude
-                        ),
-                        longitude: Number(
-                            mountain.longitude
-                        ),
+                    setLocationCoordinates({
+                        latitude: Number(mountain.latitude),
+                        longitude: Number(mountain.longitude),
                     });
                 }
             } catch (error) {
+                if (cancelled) {
+                    return;
+                }
+
                 console.error(
                     'Failed to fetch mountain:',
                     getErrorMessage(error)
@@ -141,92 +196,42 @@ export default function CreateEditMountainScreen({
                         'Unable to load mountain information.',
                 });
             } finally {
-                setPageLoading(false);
+                if (!cancelled) {
+                    setPageLoading(false);
+                }
             }
         };
 
         loadMountain();
+
+        return () => {
+            cancelled = true;
+        };
     }, [
         isEdit,
         mountainId,
         auth?.access_token,
-        setValue,
+        reset,
+        setLocationCoordinates,
     ]);
 
-    const useCurrentLocationHandler = async () => {
-        setStatus({
-            type: '',
-            message: '',
-        });
+    const handleCurrentLocationPress =
+        async () => {
+            setStatus({
+                type: '',
+                message: '',
+            });
 
-        setLocationLoading(true);
+            const error =
+                await handleCurrentLocation();
 
-        try {
-            const { status } =
-                await Location.requestForegroundPermissionsAsync();
-
-            if (status !== 'granted') {
+            if (error) {
                 setStatus({
                     type: 'error',
-                    message:
-                        'Permission to access your location is required.',
+                    message: error,
                 });
-                return;
             }
-
-            const currentLocation =
-                await Location.getCurrentPositionAsync({});
-
-            const { latitude, longitude } =
-                currentLocation.coords;
-
-            setCoordinates({
-                latitude,
-                longitude,
-            });
-
-            try {
-                const result =
-                    await Location.reverseGeocodeAsync({
-                        latitude,
-                        longitude,
-                    });
-
-                if (result.length) {
-                    const place = result[0];
-
-                    const locationName = [
-                        place.name,
-                        place.city,
-                        place.country,
-                    ]
-                        .filter(Boolean)
-                        .join(', ');
-
-                    setValue(
-                        'location',
-                        locationName,
-                        {
-                            shouldValidate: true,
-                        }
-                    );
-                }
-            } catch (error) {
-                console.log(
-                    'Reverse geocoding failed:',
-                    error
-                );
-            }
-        } catch (error) {
-            setStatus({
-                type: 'error',
-                message:
-                    'Unable to get your current location.',
-            });
-        } finally {
-            setLocationLoading(false);
-        }
-    };
+        };
 
     const submitHandler = async data => {
         setStatus({
@@ -240,6 +245,7 @@ export default function CreateEditMountainScreen({
                 message:
                     'You need to be logged in to save a mountain.',
             });
+
             return;
         }
 
@@ -266,30 +272,25 @@ export default function CreateEditMountainScreen({
                     user.id,
                     auth.access_token
                 );
+
+                setStatus({
+                    type: 'success',
+                    message:
+                        'Mountain updated successfully!',
+                });
+
+                navigation.navigate('Details', {
+                    mountainId,
+                });
             } else {
                 await mountainsApi.create(
                     mountain,
                     user.id,
                     auth.access_token
                 );
+
+                navigation.navigate('AllMountains');
             }
-
-            setStatus({
-                type: 'success',
-                message: isEdit
-                    ? 'Mountain updated successfully!'
-                    : 'Mountain created successfully!',
-            });
-
-            setTimeout(() => {
-                if (isEdit) {
-                    navigation.navigate('Details', {
-                        mountainId,
-                    });
-                } else {
-                    navigation.navigate('AllMountains');
-                }
-            }, 800);
         } catch (error) {
             console.error(
                 'Failed to save mountain:',
@@ -421,7 +422,7 @@ export default function CreateEditMountainScreen({
                             styles.currentLocationButton
                         }
                         onPress={
-                            useCurrentLocationHandler
+                            handleCurrentLocationPress
                         }
                         activeOpacity={0.75}
                         disabled={locationLoading}
@@ -455,7 +456,7 @@ export default function CreateEditMountainScreen({
                             coordinates={coordinates}
                             selectable
                             onLocationSelect={
-                                setCoordinates
+                                handleMapLocationSelect
                             }
                         />
 
@@ -528,24 +529,20 @@ export default function CreateEditMountainScreen({
                                         style={[
                                             styles.difficultyButton,
                                             value ===
-                                                level &&
-                                                styles.difficultyButtonActive,
+                                            level &&
+                                            styles.difficultyButtonActive,
                                         ]}
                                         onPress={() =>
-                                            onChange(
-                                                level
-                                            )
+                                            onChange(level)
                                         }
-                                        activeOpacity={
-                                            0.75
-                                        }
+                                        activeOpacity={0.75}
                                     >
                                         <Text
                                             style={[
                                                 styles.difficultyText,
                                                 value ===
-                                                    level &&
-                                                    styles.difficultyTextActive,
+                                                level &&
+                                                styles.difficultyTextActive,
                                             ]}
                                         >
                                             {level}
@@ -566,8 +563,7 @@ export default function CreateEditMountainScreen({
                         <View
                             style={[
                                 styles.statusMessage,
-                                status.type ===
-                                    'success'
+                                status.type === 'success'
                                     ? styles.successMessage
                                     : styles.errorMessage,
                             ]}
@@ -575,8 +571,7 @@ export default function CreateEditMountainScreen({
                             <Text
                                 style={[
                                     styles.statusText,
-                                    status.type ===
-                                        'success'
+                                    status.type === 'success'
                                         ? styles.successText
                                         : styles.errorText,
                                 ]}
@@ -590,7 +585,7 @@ export default function CreateEditMountainScreen({
                         style={[
                             styles.createButton,
                             isLoading &&
-                                styles.createButtonDisabled,
+                            styles.createButtonDisabled,
                         ]}
                         onPress={handleSubmit(
                             submitHandler
