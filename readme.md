@@ -1,3 +1,87 @@
+# Above All
+
+Above All is a mobile application for discovering and sharing mountains.
+
+## Clone the Repository
+
+Clone the project from GitHub:
+
+```bash
+git clone https://github.com/alis-g/react-native-project.git
+```
+
+Open the project folder:
+
+```bash
+cd react-native-project
+```
+
+## Install Dependencies
+
+Install all project dependencies:
+
+```bash
+npm install
+```
+
+Expo is included in the project dependencies and does not need to be installed globally.
+
+## Environment Variables
+
+Create a `.env.local` file in the project root.
+
+Add the required environment variables:
+
+```env
+SUPABASE_URL=your_supabase_url
+SUPABASE_ANON_KEY=your_supabase_anon_key
+GOOGLE_MAPS_API_KEY=your_google_maps_api_key
+```
+
+## Run the Project
+
+### Requirements
+
+Before running the project, make sure you have installed:
+
+- Node.js
+- npm
+- Git
+- Android Studio
+- Android SDK
+
+### Start the Project
+
+Start the Expo development server:
+
+```bash
+npx expo start
+```
+
+To run the application on an Android device:
+
+```bash
+npx expo run:android
+```
+
+## Download the APK
+
+The latest Android APK is available in the GitHub Releases section:
+
+https://github.com/alis-g/react-native-project/releases
+
+To install the application:
+
+1. Open the **Releases** page.
+2. Open the latest release.
+3. Download the `.apk` file from **Assets**.
+4. Install the APK on an Android device.
+5. Open **Above All**.
+
+The APK can be used to test the application without running the project locally.
+
+---
+
 # Functional Guide
 
 ## 1. Project Overview
