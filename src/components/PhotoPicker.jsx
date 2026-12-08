@@ -6,12 +6,44 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+
 import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
 
 export default function PhotoPicker({
     uri,
     onChange,
 }) {
+    const processImage = async (imageUri) => {
+        try {
+            const result =
+                await ImageManipulator.manipulateAsync(
+                    imageUri,
+                    [
+                        {
+                            resize: {
+                                width: 1200,
+                            },
+                        },
+                    ],
+                    {
+                        compress: 0.7,
+                        format:
+                            ImageManipulator.SaveFormat.JPEG,
+                    }
+                );
+
+            return result.uri;
+        } catch (error) {
+            console.error(
+                'Image processing error:',
+                error
+            );
+
+            return imageUri;
+        }
+    };
+
     const chooseFromGallery = async () => {
         const permissionResult =
             await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -38,7 +70,10 @@ export default function PhotoPicker({
             result.assets?.[0]?.uri;
 
         if (selectedUri) {
-            onChange(selectedUri);
+            const processedUri =
+                await processImage(selectedUri);
+
+            onChange(processedUri);
         }
     };
 
@@ -68,7 +103,10 @@ export default function PhotoPicker({
             result.assets?.[0]?.uri;
 
         if (selectedUri) {
-            onChange(selectedUri);
+            const processedUri =
+                await processImage(selectedUri);
+
+            onChange(processedUri);
         }
     };
 
@@ -210,14 +248,12 @@ const styles = StyleSheet.create({
     container: {
         marginBottom: 5,
     },
-
     label: {
         fontSize: 13,
         fontWeight: '700',
         color: '#35434A',
         marginBottom: 8,
     },
-
     photoArea: {
         height: 190,
         borderWidth: 1.5,
@@ -230,24 +266,20 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         position: 'relative',
     },
-
     image: {
         width: '100%',
         height: '100%',
         resizeMode: 'cover',
     },
-
     photoIcon: {
         fontSize: 40,
         marginBottom: 7,
     },
-
     photoTitle: {
         fontSize: 17,
         fontWeight: '700',
         color: '#26343A',
     },
-
     photoSubtitle: {
         fontSize: 12,
         color: '#71818A',
@@ -255,13 +287,11 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         paddingHorizontal: 15,
     },
-
     buttonsRow: {
         flexDirection: 'row',
         gap: 10,
         marginTop: 15,
     },
-
     photoButton: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -271,29 +301,24 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         backgroundColor: '#E6F0F3',
     },
-
     photoButtonIcon: {
         fontSize: 16,
         marginRight: 6,
     },
-
     photoButtonText: {
         fontSize: 12,
         fontWeight: '700',
         color: '#477D91',
     },
-
     changeButton: {
         position: 'absolute',
         bottom: 10,
         right: 10,
-        backgroundColor:
-            'rgba(0, 0, 0, 0.65)',
+        backgroundColor: 'rgba(0, 0, 0, 0.65)',
         paddingHorizontal: 14,
         paddingVertical: 8,
         borderRadius: 10,
     },
-
     changeButtonText: {
         color: '#FFFFFF',
         fontSize: 12,
