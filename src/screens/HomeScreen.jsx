@@ -8,9 +8,12 @@ import {
 } from 'react-native';
 
 import {
+    useEffect,
     useMemo,
     useState,
 } from 'react';
+
+import * as Location from 'expo-location';
 
 import MapComponent from '../components/MapComponent';
 import UserHeader from '../components/UserHeader';
@@ -23,6 +26,14 @@ import useFavorites from '../hooks/useFavorites';
 import useAuth from '../contexts/auth-context/useAuth';
 
 export default function HomeScreen({ navigation }) {
+    useEffect(() => {
+        const requestLocationPermission = async () => {
+            await Location.requestForegroundPermissionsAsync();
+        };
+
+        requestLocationPermission();
+    }, []);
+
     const {
         mountains,
         loading,
